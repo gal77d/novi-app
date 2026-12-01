@@ -1,0 +1,1 @@
+7.10.109: replaces unsupported Bundle.module folder lookup with the existing NoviBuiltInLibraryNotebook.resource resolver and caches the UIImage. Folder PNG unchanged. No recording, auth, usage or drawing behavior changes. Apple SDK compilation unavailable. Other compiler warnings shown in the screenshot are not addressed by this focused build-error fix.
