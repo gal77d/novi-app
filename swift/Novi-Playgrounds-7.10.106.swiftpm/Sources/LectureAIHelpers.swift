@@ -149,7 +149,7 @@ enum NoviTranscriptEngine {
 
         // First choice: Apple's newer SpeechAnalyzer model. Apple specifically
         // describes it as suited to long-form/distant audio such as lectures.
-        if SpeechTranscriber.isAvailable {
+        if #available(iOS 26.0, *), SpeechTranscriber.isAvailable {
             let analyzerLocales = preferredLocales()
             for locale in analyzerLocales.prefix(2) {
                 do {
@@ -194,6 +194,7 @@ enum NoviTranscriptEngine {
         )
     }
 
+    @available(iOS 26.0, *)
     private static func transcribeWithSpeechAnalyzer(fileURL: URL, requestedLocale: Locale) async throws -> String {
         guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: requestedLocale) else {
             throw NSError(

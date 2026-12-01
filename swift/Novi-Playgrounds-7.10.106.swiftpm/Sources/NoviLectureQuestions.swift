@@ -1,25 +1,15 @@
 import Foundation
-import FoundationModels
 
-@Generable
-private struct NoviLectureQuestionDraft {
-    @Guide(description: "A short exact quotation from the supplied speech that anchors the question; no invented wording.")
+private struct NoviLectureQuestionDraft: Generable {
     var evidence: String
-    @Guide(description: "One specific, useful student question for the lecturer, ending in a question mark.")
     var question: String
-    @Guide(description: "A brief description of what remains unexplained in the speech, not an answer to the question.")
     var gap: String
 }
 
-@Generable
-private struct NoviLectureQuestionReview {
-    @Guide(description: "True if the question's factual premises and entities are supported by the speech. Natural paraphrases and clearly hypothetical consequences about those entities are allowed.")
+private struct NoviLectureQuestionReview: Generable {
     var grounded: Bool
-    @Guide(description: "True if the speech already directly explains the answer or the question merely repeats a definition as why.")
     var alreadyAnswered: Bool
-    @Guide(description: "True if it asks a specific worthwhile clarification, mechanism, consequence, boundary, or distinction rather than naming trivia or generic detail.")
     var worthwhile: Bool
-    @Guide(description: "One short reason to improve the question, or empty when it passes.")
     var feedback: String
 }
 

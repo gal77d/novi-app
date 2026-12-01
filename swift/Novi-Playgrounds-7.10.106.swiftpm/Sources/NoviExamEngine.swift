@@ -1,15 +1,11 @@
 import Foundation
-import FoundationModels
 
-@Generable
-struct NoviExamObjectiveDraft {
+struct NoviExamObjectiveDraft: Generable {
     var objective: String
-    @Guide(description: "An exact supporting quote from SOURCE, preserving wording; at most 240 characters.") var evidence: String
+    var evidence: String
 }
-@Generable
-struct NoviExamPlanDraft { var objectives: [NoviExamObjectiveDraft] }
-@Generable
-struct NoviExamChoiceDraft {
+struct NoviExamPlanDraft: Generable { var objectives: [NoviExamObjectiveDraft] }
+struct NoviExamChoiceDraft: Generable {
     var question: String
     var correctAnswer: String
     var distractorOne: String
@@ -17,35 +13,29 @@ struct NoviExamChoiceDraft {
     var distractorThree: String
     var explanation: String
 }
-@Generable
-struct NoviExamCriterionDraft {
+struct NoviExamCriterionDraft: Generable {
     var title: String
     var requirement: String
     var maximumMarks: Int
 }
-@Generable
-struct NoviExamWrittenDraft {
+struct NoviExamWrittenDraft: Generable {
     var question: String
-    @Guide(description: "A concise source-supported marking guide. For literature, give possible interpretations without making them mandatory; never invent quotations.")
     var answerGuide: String
     var explanation: String
 }
-@Generable
-struct NoviExamWrittenWithRubricDraft {
+struct NoviExamWrittenWithRubricDraft: Generable {
     var question: String
     var answerGuide: String
     var explanation: String
     var criteria: [NoviExamCriterionDraft]
 }
-@Generable
-enum NoviExamSolvedOption { case first, second, third, fourth, ambiguous, unsupported
+enum NoviExamSolvedOption: String, Generable { case first, second, third, fourth, ambiguous, unsupported
     var index: Int? { switch self {
     case .first: return 0; case .second: return 1; case .third: return 2; case .fourth: return 3
     case .ambiguous, .unsupported: return nil
     } }
 }
-@Generable
-struct NoviExamChoiceReview {
+struct NoviExamChoiceReview: Generable {
     var answer: NoviExamSolvedOption
     var suitableLevel: Bool
     var distinctFromPrevious: Bool
@@ -53,8 +43,7 @@ struct NoviExamChoiceReview {
     var conflictingSources: Bool
     var explanation: String
 }
-@Generable
-struct NoviExamWrittenReview {
+struct NoviExamWrittenReview: Generable {
     var sourceSupported: Bool
     var suitableLevel: Bool
     var fairRubric: Bool
@@ -62,10 +51,8 @@ struct NoviExamWrittenReview {
     var conflictingSources: Bool
     var feedback: String
 }
-@Generable
-struct NoviExamRubricDraft { var criteria: [NoviExamCriterionDraft] }
-@Generable
-struct NoviExamRubricReview { var faithful: Bool; var explanation: String }
+struct NoviExamRubricDraft: Generable { var criteria: [NoviExamCriterionDraft] }
+struct NoviExamRubricReview: Generable { var faithful: Bool; var explanation: String }
 
 @MainActor
 enum NoviExamEngine {

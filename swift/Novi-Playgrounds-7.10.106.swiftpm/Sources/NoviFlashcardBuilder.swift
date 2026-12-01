@@ -1,18 +1,12 @@
 import Foundation
-import FoundationModels
 
-@Generable
-private struct NoviFlashcardDraft {
-    @Guide(description: "One precise recall question about a fact actually taught in the source.")
+private struct NoviFlashcardDraft: Generable {
     var front: String
-    @Guide(description: "A short recall answer: aim for 8–20 words, maximum 30 words. No introduction or repeated question. Keep essential qualifications.")
     var back: String
-    @Guide(description: "A short exact quotation from the source supporting the answer. Copy a note fragment or bullet verbatim; full sentences are not required.")
     var evidence: String
 }
 
-@Generable
-private struct NoviFlashcardBatch {
+private struct NoviFlashcardBatch: Generable {
     var cards: [NoviFlashcardDraft]
 }
 

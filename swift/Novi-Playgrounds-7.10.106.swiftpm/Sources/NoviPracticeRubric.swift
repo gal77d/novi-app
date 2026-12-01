@@ -1,27 +1,19 @@
 import Foundation
-import FoundationModels
 
-@Generable
-enum NoviCriterionStatus {
+enum NoviCriterionStatus: String, Generable {
     case met
     case missing
     case contradicted
     case uncertain
 }
 
-@Generable
-struct NoviPracticeCriterion {
-    @Guide(description: "One essential idea actually asked for. A single-fact question normally has one idea. Do not add optional details.")
+struct NoviPracticeCriterion: Generable {
     var requirement: String
-    @Guide(description: "Briefly compare the student's meaning to this requirement. For missing or contradicted, identify the specific omission or factual error, not just the reference answer.")
     var comparison: String
-    @Guide(description: "met for a semantically correct idea, missing for an absent required idea, contradicted for a factual error, uncertain only when meaning truly cannot be assessed. Harmless typos and synonyms are not errors.")
     var status: NoviCriterionStatus
 }
 
-@Generable
-struct NoviPracticeRubric {
-    @Guide(description: "Assess only the essential requested ideas, usually one. Use one to six criteria.")
+struct NoviPracticeRubric: Generable {
     var criteria: [NoviPracticeCriterion]
 }
 

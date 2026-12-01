@@ -58,7 +58,7 @@ class NoviPipelineCanvas: PKCanvasView {
         if !drawingGestureRecognizer.isEnabled {
             drawingGestureRecognizer.isEnabled = true
         }
-        isDrawingEnabled = true
+        if #available(iOS 18.0, *) { isDrawingEnabled = true }
     }
 
     /// No camera bridge is required: PencilKit owns input, zoom and rendering in the

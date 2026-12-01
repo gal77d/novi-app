@@ -1,28 +1,18 @@
 import Foundation
-import FoundationModels
 
-@Generable
-private struct NoviExamAnswerEvidence {
-    @Guide(description: "At most 160 characters: relevant strengths AND weaknesses in this section for the specified criterion. Do not infer absence from other sections.")
+private struct NoviExamAnswerEvidence: Generable {
     var observation: String
-    @Guide(description: "An exact short quotation from this answer section, at most 100 characters, or empty when irrelevant.")
     var quotation: String
 }
-@Generable
-private struct NoviExamMarkDraft {
+private struct NoviExamMarkDraft: Generable {
     var earned: Int
     var reason: String
-    @Guide(description: "If marks are lost, identify the specific missing/incorrect requirement and how to improve. No generic advice.")
     var improvement: String
-    @Guide(description: "True if the evidence is insufficient or contradictory for reliable grading. Do not guess a mark.")
     var uncertain: Bool
 }
-@Generable
-private struct NoviExamMarkReview { var fair: Bool; var feedback: String }
-@Generable
-private struct NoviExamDeepDraft { var explanation: String; var workedExample: String }
-@Generable
-private struct NoviExamDeepReview { var supported: Bool; var feedback: String }
+private struct NoviExamMarkReview: Generable { var fair: Bool; var feedback: String }
+private struct NoviExamDeepDraft: Generable { var explanation: String; var workedExample: String }
+private struct NoviExamDeepReview: Generable { var supported: Bool; var feedback: String }
 
 @MainActor
 enum NoviExamGrading {

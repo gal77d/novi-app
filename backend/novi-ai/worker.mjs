@@ -68,7 +68,7 @@ export function decodeAudio(value) {
  const seconds=dataLength/32000;
  return format&&seconds>0&&seconds<=46&&dataLength%2===0?{bytes:raw,seconds}:null;
 }
-export default {
+const noviHandler = {
  async fetch(request,env) {
   if(new URL(request.url).pathname==='/v1/capabilities'&&request.method==='GET')return json({version:'7.10.70',imageInput:true,writtenRubric:true,audioFallback:true,usageMetrics:true});
   const usageRoute=new URL(request.url).pathname==='/v1/usage'&&request.method==='GET';
@@ -99,6 +99,31 @@ export default {
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical)))).map(x=>x.toString(16).padStart(2,'0')).join('');
    return env.USAGE.getByName('user:'+user.id).run(body,hash);
   } catch { return fail('Cloud AI is temporarily unreachable. Your work is saved.',503); }
+ }
+};
+// Browser access (CORS) only for the Novi web app on GitHub Pages.
+// The AI keys stay here on the server; browsers send only the user's sign-in token.
+const WEB_ORIGINS = ['https://gal77d.github.io'];
+function withCors(request, response) {
+  const origin = request.headers.get('Origin');
+  if (!origin || !WEB_ORIGINS.includes(origin)) return response;
+  const r = new Response(response.body, response);
+  r.headers.set('Access-Control-Allow-Origin', origin);
+  r.headers.append('Vary', 'Origin');
+  return r;
+}
+export default {
+ async fetch(request, env) {
+  const origin = request.headers.get('Origin');
+  if (request.method === 'OPTIONS') {
+    if (!origin || !WEB_ORIGINS.includes(origin)) return new Response(null, { status: 403 });
+    return new Response(null, { status: 204, headers: {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Max-Age': '86400', 'Vary': 'Origin' } });
+  }
+  return withCors(request, await noviHandler.fetch(request, env));
  }
 };
 // Per-user durable cache and concurrency guard. No prompts or student answers are persisted here.
