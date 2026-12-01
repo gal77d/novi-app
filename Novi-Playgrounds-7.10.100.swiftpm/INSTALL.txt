@@ -1,0 +1,21 @@
+Novi 7.10.100 — Approved membership artwork
+
+Unzip and open Novi-Playgrounds-7.10.100.swiftpm in Swift Playgrounds on iPad.
+
+- Uses the exact approved final preview image (the version with the mascot
+  reduced by 10%) as the card-face resource. No regeneration or recreation of
+  the mascot, backgrounds, wordmark, badges, divider lines, icons or footers.
+- Each tier is selected from the approved image at runtime, retaining its
+  proportions. Cards remain centred and capped at 420 points wide.
+- Name and email remain account-aware. The approved sample account uses the
+  unchanged card pixels. Other account values replace only their personal-field
+  areas, with adjacent-pixel background reconstruction and native live text.
+- Original approved asset: Sources/Resources/NoviApprovedMembershipCards.png.
+- Authentication, email entry checks, usage, logout and all other screens remain
+  byte-identical to 7.10.98. The provisional 7.10.99 design was not published.
+
+Validation:
+- Approved resource is byte-for-byte identical to the selected preview PNG.
+- All tier crop bounds and name/email replacement rectangles checked.
+- Exact changed-file scope and ZIP integrity verified.
+- Native compilation and iPad visual/rendering tests remain unavailable here.
