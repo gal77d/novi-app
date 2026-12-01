@@ -16,4 +16,5 @@ docs/            ← GitHub Pages (Settings → Pages → Branch: main, folder: 
     └── icon-*.png, novi-mascot.png
 ```
 
-The earlier Swift Playgrounds versions (7.10.100, 7.10.109) are in this repo's git history.
+Swift Playgrounds version (7.10.100, Approved Cards): `swift/Novi-Playgrounds-7.10.100.swiftpm`
+Earlier Swift versions are in this repo's git history.

@@ -1,0 +1,33 @@
+{
+  "name": "novi-ai",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-24",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USAGE",
+        "class_name": "NoviUsage"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "NoviUsage"
+      ]
+    }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://mbgkvtcrpxbnmvqrwgqc.supabase.co",
+    "SUPABASE_PUBLIC_KEY": "sb_publishable_gvzBPct-qUG5359K4uxFUg_NbncMWON",
+    "USER_DAILY_NANO_USD": "500000000",
+    "MONTHLY_NANO_USD": "5000000000",
+    "SOL_DAILY_NANO_USD": "100000000"
+  }
+}
