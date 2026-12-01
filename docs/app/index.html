@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Novi">
+<meta name="theme-color" content="#f4f6fa">
+<title>Novi</title>
+<link rel="apple-touch-icon" id="appleIcon" href="icon-180.png">
+<link rel="icon" id="favIcon" href="icon-180.png">
+<style>
+  :root{
+    --bg:#f4f6fa; --panel:#ffffffee; --ink:#1d2430; --muted:#7a7f89; --line:#e4dfd4;
+    --accent:#2a5f8f; --danger:#d64545; --shadow:0 6px 24px rgba(30,30,40,.12);
+    --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input{font:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- Library ---------- */
+  #library{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(24px + var(--safe-top)) 28px calc(40px + var(--safe-bottom))}
+  .lib-head{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .lib-head h1{font-size:34px;font-weight:800;letter-spacing:-.5px;flex:1}
+  .btn{padding:10px 16px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600;font-size:15px}
+  .btn.primary{background:var(--accent);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:28px 24px}
+  .card{display:flex;flex-direction:column;gap:8px}
+  .cover{position:relative;aspect-ratio:3/4;border-radius:6px 14px 14px 6px;box-shadow:var(--shadow);overflow:hidden;
+    display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .cover:active{transform:scale(.97)}
+  .cover::before{content:"";position:absolute;inset:0 auto 0 0;width:14%;background:rgba(0,0,0,.18)}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.22),transparent 45%)}
+  .cover .label{position:relative;z-index:1;background:#fffdf7;color:#222;padding:8px 10px;border-radius:6px;max-width:72%;
+    font-weight:700;font-size:14px;text-align:center;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .cover .more{position:absolute;top:6px;right:6px;z-index:2;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.85);
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;line-height:1}
+  .cover.thumb{background-size:cover!important;background-position:center top!important}
+  .cover.thumb .label{position:absolute;bottom:10px}
+  .card .name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta{font-size:12px;color:var(--muted)}
+  .new-card .cover{background:transparent;border:2px dashed #c9c2b3;box-shadow:none;color:var(--muted);font-size:15px;font-weight:600;flex-direction:column;gap:6px}
+  .new-card .cover::before,.new-card .cover::after{display:none}
+  .new-card .plus{font-size:44px;font-weight:300;line-height:1}
+
+  /* ---------- Editor ---------- */
+  #editor{height:100%;display:flex;flex-direction:column}
+  .toolbar{position:relative;z-index:5;padding:calc(6px + var(--safe-top)) 10px 6px;
+    background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:8px}
+  .bar + .bar{margin-top:6px;overflow-x:auto;scrollbar-width:none;justify-content:center}
+  .bar::-webkit-scrollbar{display:none}
+  .title{font-weight:700;font-size:16px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .saved{font-size:12px;color:#2a9d6a;opacity:0;transition:opacity .3s;white-space:nowrap}
+  .saved.show{opacity:1}
+  .grow{flex:1}
+  .group{display:flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:#f1eee7;flex-shrink:0}
+  .icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .icon.active{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .icon:disabled{opacity:.3}
+  .swatch{width:28px;height:28px;border-radius:50%;flex-shrink:0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  .swatch.active{box-shadow:0 0 0 2px var(--ink)}
+  .swatch.custom{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+  .swatch.custom input{position:absolute;inset:-8px;opacity:0;width:200%;height:200%}
+  #size{width:110px;flex-shrink:0;accent-color:var(--accent)}
+  .search{display:flex;align-items:center;background:#f1eee7;border-radius:12px;padding:2px;flex-shrink:1;min-width:0}
+  .search input{width:150px;min-width:60px;border:0;background:transparent;padding:8px 10px;font-size:16px;outline:none;
+    -webkit-user-select:text;user-select:text;-webkit-appearance:none}
+  #scroller{flex:1;overflow:auto;position:relative;touch-action:none;background:#e9e5dc}
+  #pagesWrap{display:flex;flex-direction:column;align-items:center;gap:22px;padding:20px 16px 120px;min-width:100%;width:max-content}
+  .page{position:relative;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);flex-shrink:0}
+  .page canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .page .num{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+  .add-page{padding:14px 22px;border-radius:14px;border:2px dashed #c3bcad;color:var(--muted);font-weight:600}
+  .pill{position:fixed;bottom:calc(16px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:rgba(29,36,48,.82);color:#fff;
+    font-size:13px;padding:6px 14px;border-radius:20px;pointer-events:none;z-index:6}
+  #ring{position:fixed;border:1.5px solid rgba(0,0,0,.55);border-radius:50%;pointer-events:none;z-index:20;transform:translate(-50%,-50%);background:rgba(255,255,255,.25)}
+
+  /* selection box */
+  .sel{position:absolute;border:2px dashed var(--accent);border-radius:6px;pointer-events:none;z-index:2;background:rgba(47,111,222,.05)}
+  .sel .h-resize{position:absolute;right:-16px;bottom:-16px;width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--accent);pointer-events:auto;touch-action:none}
+  .sel .h-bar{position:absolute;top:-50px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+  .sel .h-bar button{background:#fff;border-radius:10px;padding:7px 12px;box-shadow:0 2px 10px rgba(0,0,0,.2);font-weight:700;font-size:14px;white-space:nowrap}
+  .sel .h-bar .del{color:var(--danger)}
+
+  /* ---------- Popover menu ---------- */
+  #menu{position:fixed;z-index:30;top:calc(56px + var(--safe-top));left:12px;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.2);
+    padding:6px;min-width:250px;max-height:80vh;overflow-y:auto}
+  #menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;font-size:15px;text-align:right}
+  #menu button:active{background:#f1eee7}
+  #menu .danger{color:var(--danger)}
+  #menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+  #menu .ver{font-size:12px;color:var(--muted);text-align:center;padding:6px}
+  .toggle{width:42px;height:24px;border-radius:12px;background:#d6d2c8;position:relative;flex-shrink:0;transition:background .2s}
+  .toggle::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:#34c759}
+  .toggle.on::after{right:20px}
+  #menuBackdrop{position:fixed;inset:0;z-index:29}
+
+  /* ---------- Modals ---------- */
+  .modal{position:fixed;inset:0;z-index:40;background:rgba(20,22,28,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+  .sheet{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px;max-height:90vh}
+  .sheet.wide{max-width:700px}
+  .sheet h2{font-size:22px}
+  .sheet label{font-size:13px;color:var(--muted);font-weight:600;margin-top:6px}
+  .sheet input[type=text],.sheet textarea{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#faf8f4;font-size:16px;
+    -webkit-user-select:text;user-select:text;font-family:inherit;resize:vertical}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px}
+  .swatches .swatch{width:34px;height:34px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{padding:7px 12px;border-radius:20px;background:#f1eee7;font-size:14px;font-weight:600}
+  .templates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tpl{aspect-ratio:3/4;border-radius:8px;border:2px solid var(--line);background:#fff;position:relative;overflow:hidden}
+  .tpl span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);background:rgba(255,255,255,.85)}
+  .tpl.active{border-color:var(--accent)}
+  .tpl.lined{background-image:repeating-linear-gradient(#fff 0 9px,#c9d6ea 9px 10px)}
+  .tpl.grid{background-image:linear-gradient(#e3e7ee 1px,transparent 1px),linear-gradient(90deg,#e3e7ee 1px,transparent 1px);background-size:9px 9px}
+  .tpl.dots{background-image:radial-gradient(#b8bfcc 1.2px,transparent 1.4px);background-size:9px 9px}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);font-weight:600}
+  .seg button.active{border-color:var(--accent);color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .danger-btn{color:var(--danger);font-weight:600;padding:10px 4px}
+  .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;overflow-y:auto;min-height:120px;-webkit-overflow-scrolling:touch}
+  .img-grid button{aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee}
+  .img-grid img{width:100%;height:100%;object-fit:cover;display:block}
+  .muted{font-size:13px;color:var(--muted)}
+  #toast{position:fixed;bottom:calc(60px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:#1d2430;color:#fff;padding:10px 18px;border-radius:12px;
+    font-size:14px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:90vw}
+  #toast.show{opacity:1}
+  #printArea{display:none}
+  /* study: flashcards & quiz */
+  .study{max-width:620px;min-height:60vh;overflow-y:auto}
+  .study .page-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto}
+  .study .page-chips button{min-width:42px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);font-weight:700}
+  .study .page-chips button.on{border-color:var(--accent);background:#eaf1ff;color:var(--accent)}
+  .deck{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:#f6f3ec}
+  .deck .dname{flex:1;font-weight:700}
+  .deck button{padding:8px 12px;border-radius:10px;background:#fff;font-weight:600;font-size:14px}
+  .deck .x{color:var(--danger)}
+  .flash{perspective:1200px;height:min(46vh,360px);cursor:pointer}
+  .flash-inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:26px;
+    display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:600;line-height:1.45;overflow:auto;
+    box-shadow:0 4px 18px rgba(0,0,0,.12);white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+  .face.front{background:#fffdf6;border:2px solid #efe6cc}
+  .face.back{background:#eef5ff;border:2px solid #cfe0ff;transform:rotateY(180deg)}
+  .face small{position:absolute;top:12px;left:0;right:0;font-size:12px;color:var(--muted);font-weight:600}
+  .study .nav{display:flex;gap:8px;align-items:center;justify-content:center}
+  .study .count{font-weight:700;min-width:70px;text-align:center}
+  .q-text{font-size:21px;font-weight:700;line-height:1.45;white-space:pre-wrap;padding:6px 2px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opts button{padding:14px 16px;border-radius:12px;border:2px solid var(--line);text-align:right;font-size:17px;font-weight:600;background:#fff}
+  .opts button.right{border-color:#2a9d6a;background:#e8f7ef}
+  .opts button.wrong{border-color:var(--danger);background:#fdecec}
+  .bar-prog{height:6px;border-radius:3px;background:#eee;overflow:hidden}
+  .bar-prog div{height:100%;background:var(--accent);transition:width .3s}
+  .score{font-size:44px;font-weight:800;text-align:center}
+  .score,.study .count,.pill{direction:ltr;unicode-bidi:isolate}
+  @media (max-width:700px){ .title{max-width:110px} #size{width:70px} .search input{width:90px} #library{padding-left:18px;padding-right:18px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 16px} }
+  @media print{
+    html,body{height:auto;overflow:visible;background:#fff}
+    body>*{display:none!important}
+    #printArea{display:block!important}
+    #printArea img{width:100%;display:block;page-break-after:always;break-after:page}
+    @page{margin:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Library ===== -->
+<section id="library">
+  <div class="lib-head">
+    <img src="novi-mascot.png" alt="" style="width:58px;height:58px;object-fit:contain">
+    <h1>Novi <span style="font-weight:500;color:var(--muted);font-size:22px">המחברות שלי</span></h1>
+    <button class="btn primary" id="bookBtn">+ ספר (PDF)</button>
+    <input type="file" id="bookFile" accept="application/pdf,.pdf" class="hidden">
+    <button class="btn" id="importBtn">שחזור</button>
+    <button class="btn" id="backupBtn">גיבוי</button>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- ===== Editor ===== -->
+<section id="editor" class="hidden">
+  <header class="toolbar">
+    <div class="bar">
+      <button class="icon" id="backBtn" title="חזרה"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="title" id="nbTitle"></div>
+      <span class="saved" id="saved">נשמר ✓</span>
+      <span class="grow"></span>
+      <form class="search" id="imgForm">
+        <input type="search" id="imgQuery" placeholder="חיפוש תמונה…" enterkeyhint="search" autocomplete="off">
+        <button class="icon" type="submit" title="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+      </form>
+      <button class="icon" id="photoBtn" title="תמונה מהמכשיר"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button>
+      <input type="file" id="photoFile" accept="image/*" class="hidden">
+      <button class="icon" id="cameraBtn" title="צילום"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <input type="file" id="cameraFile" accept="image/*" capture="environment" class="hidden">
+      <div class="group">
+        <button class="icon" id="undoBtn" title="בטל"><svg viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h6"/><path d="M16 5l4 4-4 4"/></svg></button>
+        <button class="icon" id="redoBtn" title="בצע שוב"><svg viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/></svg></button>
+      </div>
+      <button class="icon" id="studyBtn" title="כרטיסיות ובוחן"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/><path d="M7.5 12.5h4M7.5 15.5h3"/></svg></button>
+      <button class="icon" id="addPageBtn" title="עמוד חדש"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12.5 10v6M9.5 13h6"/></svg></button>
+      <button class="icon" id="menuBtn" title="עוד"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+    </div>
+    <div class="bar">
+      <div class="group">
+        <button class="icon" data-tool="pen" title="עט"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg></button>
+        <button class="icon" data-tool="hl" title="מרקר"><svg viewBox="0 0 24 24"><path d="M8.5 14.5L16 7l3 3-7.5 7.5z"/><path d="M8.5 14.5L6 17v2h4l1.5-1.5"/><path d="M4 21h8"/></svg></button>
+        <button class="icon" data-tool="eraser" title="מחק"><svg viewBox="0 0 24 24"><path d="M4.5 15.5l9-9 6 6-7 7H8z"/><path d="M9 11l6 6"/><path d="M12.5 19.5H20"/></svg></button>
+        <button class="icon" data-tool="select" title="בחירה (לאסו)"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.5 8 5.5S16.5 15 12 15s-8-2.5-8-5.5S7 4 12 4z" stroke-dasharray="3 3"/><path d="M8 14.5c-1 1.5-1 3.5 1 5"/></svg></button>
+        <button class="icon" data-tool="text" title="טקסט"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg></button>
+      </div>
+      <div class="group" id="palette"></div>
+      <input type="range" id="size" min="1" max="12" step="0.5">
+    </div>
+  </header>
+  <div id="scroller" dir="ltr"><div id="pagesWrap"></div></div>
+  <div class="pill" id="pageInd"></div>
+</section>
+
+<div id="ring" class="hidden"></div>
+
+<!-- ===== Menu ===== -->
+<div id="menuBackdrop" class="hidden"></div>
+<div id="menu" class="hidden">
+  <button id="mPencil"><span>ציור רק עם העט (אצבע גוללת)</span><span class="toggle" id="pencilToggle"></span></button>
+  <hr>
+  <button id="mPageType"><span>סוג הדף הזה (חלק / שורות…)</span><span>▦</span></button>
+  <button id="mSettings"><span>הגדרות מחברת</span><span>⚙︎</span></button>
+  <button id="mExport"><span>ייצוא העמוד כתמונה</span><span>⤴︎</span></button>
+  <button id="mAI"><span>הגדרות תשובות AI</span><span>✨</span></button>
+  <button id="mPrint"><span>שמירת כל המחברת כ-PDF</span><span>⎙</span></button>
+  <button id="mZoom"><span>איפוס זום</span><span>⤢</span></button>
+  <hr>
+  <button id="mClear" class="danger"><span>ניקוי העמוד</span></button>
+  <button id="mDelPage" class="danger"><span>מחיקת העמוד</span></button>
+  <div class="ver" id="verLabel"></div>
+</div>
+
+<!-- ===== Notebook modal ===== -->
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <h2 id="mTitle">מחברת חדשה</h2>
+    <label>שם</label>
+    <input type="text" id="mName" maxlength="40" placeholder="למשל: מדעים">
+    <div class="chips" id="mChips"></div>
+    <label>צבע כריכה</label>
+    <div class="swatches" id="mCovers"></div>
+    <label>סוג דף</label>
+    <div class="templates" id="mTemplates"></div>
+    <label>צבע נייר</label>
+    <div class="seg" id="mPaper"></div>
+    <div class="row">
+      <button class="danger-btn" id="mDelete">מחיקת מחברת</button>
+      <span class="grow"></span>
+      <button class="btn" id="mCancel">ביטול</button>
+      <button class="btn primary" id="mOk">צור</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Page type picker ===== -->
+<div id="pageModal" class="modal hidden">
+  <div class="sheet">
+    <h2 id="pTitle">עמוד חדש</h2>
+    <label>סוג הדף</label>
+    <div class="templates" id="pTemplates"></div>
+    <div class="row"><span class="grow"></span><button class="btn" id="pCancel">ביטול</button></div>
+  </div>
+</div>
+
+<!-- ===== Text modal ===== -->
+<div id="textModal" class="modal hidden">
+  <div class="sheet">
+    <h2 id="tTitle">טקסט</h2>
+    <textarea id="tInput" rows="4" placeholder="כתוב כאן…"></textarea>
+    <div class="row"><span class="grow"></span><button class="btn" id="tCancel">ביטול</button><button class="btn primary" id="tOk">הוספה</button></div>
+  </div>
+</div>
+
+<!-- ===== Study: flashcards & quiz ===== -->
+<div id="studyModal" class="modal hidden">
+  <div class="sheet study" id="studySheet"></div>
+</div>
+
+<!-- ===== AI settings ===== -->
+<div id="aiModal" class="modal hidden">
+  <div class="sheet">
+    <h2>תשובות AI ✨</h2>
+    <div class="muted">מקיפים שאלה עם הלאסו ולוחצים "תשובה". בשביל זה צריך מפתח API (חד-פעמי). המפתח נשמר רק באייפד שלך.</div>
+    <label>ספק</label>
+    <div class="seg" id="aiProvider"></div>
+    <div class="muted" id="aiHelp"></div>
+    <label>מפתח API</label>
+    <input type="text" id="aiKey" placeholder="הדבק כאן את המפתח" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label>מודל</label>
+    <input type="text" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row"><span class="grow"></span><button class="btn" id="aiCancel">ביטול</button><button class="btn primary" id="aiSave">שמירה</button></div>
+  </div>
+</div>
+
+<!-- ===== Image search results ===== -->
+<div id="imgModal" class="modal hidden">
+  <div class="sheet wide">
+    <div class="row" style="margin-top:0">
+      <h2 id="imgTitle" class="grow">תמונות</h2>
+      <button class="btn" id="imgClose">סגירה</button>
+    </div>
+    <div class="muted" id="imgStatus"></div>
+    <div class="img-grid" id="imgResults"></div>
+    <div class="muted">תמונות מוויקיפדיה ומ-Openverse · לחיצה על תמונה מוסיפה אותה לעמוד</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+(() => {
+'use strict';
+
+const VERSION = 'Novi web 1.0';
+
+/* ================= Constants ================= */
+const W = 1000, H = 1414;               // logical page size (A4 ratio)
+const MAX_PX = 2200;                    // max canvas pixel width (memory safety on iPad)
+const COVERS = ['#2f4858','#e76f51','#2a9d8f','#e9c46a','#6d597a','#264653','#f4a261','#8d99ae','#d62828','#118ab2','#3a5a40','#1d1d1f'];
+const INKS = ['#1b1b1f','#1f4fd1','#d62828','#1f9d6b','#f08c00','#7b2cbf'];
+const HLS = ['#ffe600','#7dff6a','#ff7ad9','#6ad7ff','#ffb347'];
+const TEMPLATES = [['blank','חלק'],['lined','שורות'],['grid','משבצות'],['dots','נקודות']];
+const PAPERS = [['white','לבן'],['cream','שמנת']];
+const SUBJECTS = ['מדעים','מתמטיקה','אנגלית','עברית','היסטוריה','פיזיקה','תנ"ך','רעיונות'];
+const HOLD_MS = 550;                    // hold the pen still this long → straight line / circle
+
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r1 = v => Math.round(v * 10) / 10;
+const r2 = v => Math.round(v * 100) / 100;
+const dpr = Math.min(window.devicePixelRatio || 1, 3);
+const hasHebrew = s => /[֐-׿]/.test(s);
+
+/* ================= Settings ================= */
+const settings = Object.assign({
+  tool: 'pen', penColor: '#1b1b1f', hlColor: '#ffe600',
+  penSize: 3, hlSize: 22, eraserSize: 18, textSize: 40, pencilOnly: true
+}, (() => { try { return JSON.parse(localStorage.getItem('novi-settings')) || {}; } catch (e) { return {}; } })());
+const saveSettings = () => { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch (e) {} };
+
+/* ================= IndexedDB ================= */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('novi-db', 2);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('notebooks')) d.createObjectStore('notebooks', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('pages')) d.createObjectStore('pages', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', { keyPath: 'id' });   // PDF books
+      };
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  req(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const r = fn(this.db.transaction(store, mode).objectStore(store));
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  all(s) { return this.req(s, 'readonly', o => o.getAll()); },
+  get(s, id) { return this.req(s, 'readonly', o => o.get(id)); },
+  put(s, v) { return this.req(s, 'readwrite', o => o.put(v)); },
+  del(s, id) { return this.req(s, 'readwrite', o => o.delete(id)); }
+};
+
+/* ================= State ================= */
+let notebooks = [];
+let current = null;       // open notebook
+let pages = [];           // {id, strokes, tpl, undo, redo, el, canvas, visible}
+let lastPage = null;
+let zoom = 1;
+let observer = null;
+
+/* ================= Toast / saved ================= */
+let toastT;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2200); }
+let savedT;
+function flashSaved() { const s = $('saved'); s.classList.add('show'); clearTimeout(savedT); savedT = setTimeout(() => s.classList.remove('show'), 1200); }
+
+/* ================= Library ================= */
+function renderLibrary() {
+  const grid = $('grid');
+  grid.innerHTML = '';
+  const nc = document.createElement('div');
+  nc.className = 'card new-card';
+  nc.innerHTML = '<div class="cover"><div class="plus">+</div><div>מחברת חדשה</div></div>';
+  nc.onclick = () => openModal(null);
+  grid.appendChild(nc);
+
+  [...notebooks].sort((a, b) => b.updated - a.updated).forEach(nb => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const cover = document.createElement('div');
+    cover.className = 'cover' + (nb.thumb ? ' thumb' : '');
+    cover.style.background = nb.thumb ? `url(${nb.thumb})` : nb.cover;
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = (nb.kind === 'book' ? '📖 ' : '') + nb.name;
+    const more = document.createElement('button');
+    more.className = 'more';
+    more.textContent = '⋯';
+    more.onclick = e => { e.stopPropagation(); openModal(nb); };
+    cover.append(label, more);
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = nb.name;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${nb.pageIds.length} עמודים · ${new Date(nb.updated).toLocaleDateString('he-IL')}`;
+    card.append(cover, name, meta);
+    cover.onclick = () => openNotebook(nb);
+    grid.appendChild(card);
+  });
+}
+
+async function createNotebook(data) {
+  const pageId = uid();
+  const nb = { id: uid(), name: data.name, cover: data.cover, template: data.template, paper: data.paper,
+               pageIds: [pageId], created: Date.now(), updated: Date.now() };
+  await DB.put('pages', { id: pageId, strokes: [], tpl: null });
+  await DB.put('notebooks', nb);
+  notebooks.push(nb);
+  return nb;
+}
+
+async function deleteNotebook(nb) {
+  for (const pid of nb.pageIds) await DB.del('pages', pid);
+  if (nb.fileId) { await DB.del('files', nb.fileId).catch(() => {}); pdfDocs.delete(nb.fileId); }
+  await DB.del('notebooks', nb.id);
+  notebooks = notebooks.filter(n => n.id !== nb.id);
+}
+
+/* ================= Notebook modal ================= */
+let modalNb = null, mState = {};
+function openModal(nb) {
+  modalNb = nb;
+  mState = nb ? { name: nb.name, cover: nb.cover, template: nb.template, paper: nb.paper }
+              : { name: '', cover: COVERS[Math.floor(Math.random() * COVERS.length)], template: 'lined', paper: 'white' };
+  $('mTitle').textContent = nb ? 'הגדרות מחברת' : 'מחברת חדשה';
+  $('mOk').textContent = nb ? 'שמירה' : 'צור';
+  $('mDelete').classList.toggle('hidden', !nb);
+  $('mName').value = mState.name;
+  const chips = $('mChips'); chips.innerHTML = '';
+  chips.classList.toggle('hidden', !!nb);
+  SUBJECTS.forEach(sub => {
+    const b = document.createElement('button');
+    b.textContent = sub;
+    b.onclick = () => { $('mName').value = sub; };
+    chips.appendChild(b);
+  });
+  renderModalOptions();
+  $('modal').classList.remove('hidden');
+}
+function renderModalOptions() {
+  const cv = $('mCovers'); cv.innerHTML = '';
+  COVERS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (c === mState.cover ? ' active' : '');
+    b.style.background = c;
+    b.onclick = () => { mState.cover = c; renderModalOptions(); };
+    cv.appendChild(b);
+  });
+  const tp = $('mTemplates'); tp.innerHTML = '';
+  TEMPLATES.forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.className = 'tpl ' + k + (k === mState.template ? ' active' : '');
+    b.innerHTML = `<span>${label}</span>`;
+    b.onclick = () => { mState.template = k; renderModalOptions(); };
+    tp.appendChild(b);
+  });
+  const pp = $('mPaper'); pp.innerHTML = '';
+  PAPERS.forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = k === mState.paper ? 'active' : '';
+    b.onclick = () => { mState.paper = k; renderModalOptions(); };
+    pp.appendChild(b);
+  });
+}
+function closeModal() { $('modal').classList.add('hidden'); $('mName').blur(); }
+$('mCancel').onclick = closeModal;
+$('modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
+$('mOk').onclick = async () => {
+  mState.name = $('mName').value.trim() || 'מחברת ללא שם';
+  if (modalNb) {
+    Object.assign(modalNb, { name: mState.name, cover: mState.cover, template: mState.template, paper: mState.paper, updated: Date.now() });
+    await DB.put('notebooks', modalNb);
+    closeModal();
+    if (current === modalNb) { $('nbTitle').textContent = current.name; rerenderVisible(); }
+    else renderLibrary();
+  } else {
+    const nb = await createNotebook(mState);
+    closeModal();
+    openNotebook(nb);
+  }
+};
+$('mDelete').onclick = async () => {
+  if (!modalNb) return;
+  if (!confirm(`למחוק את "${modalNb.name}" לצמיתות?`)) return;
+  const wasOpen = current === modalNb;
+  await deleteNotebook(modalNb);
+  closeModal();
+  if (wasOpen) closeNotebook(); else renderLibrary();
+  toast('המחברת נמחקה');
+};
+
+/* ================= Editor: open / close ================= */
+async function openNotebook(nb) {
+  current = nb;
+  pages = [];
+  for (const pid of nb.pageIds) {
+    const p = (await DB.get('pages', pid)) || { id: pid, strokes: [] };
+    const strokes = p.strokes || [];
+    strokes.forEach(s => { if (!s.id) s.id = uid(); });     // older strokes had no id
+    pages.push({ id: p.id, strokes, tpl: p.tpl || null, pdf: p.pdf || null, undo: [], redo: [] });
+  }
+  lastPage = pages[0] || null;
+  zoom = 1;
+  $('nbTitle').textContent = nb.name;
+  $('library').classList.add('hidden');
+  $('editor').classList.remove('hidden');
+  buildPages();
+  $('scroller').scrollTop = 0;
+  updateToolbar();
+}
+
+function closeNotebook() {
+  flushSaves();
+  if (observer) observer.disconnect();
+  pages.forEach(p => { if (p.canvas) { p.canvas.width = 1; p.canvas.height = 1; } });
+  pages = []; current = null; lastPage = null; sel = null;
+  $('editor').classList.add('hidden');
+  $('library').classList.remove('hidden');
+  renderLibrary();
+}
+$('backBtn').onclick = closeNotebook;
+$('nbTitle').onclick = () => openModal(current);
+
+/* ================= Pages DOM ================= */
+function buildPages() {
+  const wrap = $('pagesWrap');
+  sel = null; drag = null;
+  if (observer) observer.disconnect();
+  wrap.innerHTML = '';
+  observer = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const p = en.target._page;
+      if (en.isIntersecting) { p.visible = true; ensureCanvas(p); }
+      else { p.visible = false; if (p.canvas) { p.canvas.width = 1; p.canvas.height = 1; } }
+    });
+  }, { root: $('scroller'), rootMargin: '900px 0px' });
+
+  pages.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'page';
+    const c = document.createElement('canvas');
+    c.width = 1; c.height = 1;
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = i + 1;
+    el.append(c, num);
+    el._page = p;
+    p.el = el; p.canvas = c; p.visible = false;
+    wrap.appendChild(el);
+    observer.observe(el);
+  });
+  const add = document.createElement('button');
+  add.className = 'add-page';
+  add.textContent = '+ עמוד חדש';
+  add.onclick = () => openPagePicker('add', pages.length - 1);
+  wrap.appendChild(add);
+  applySizes();
+  updateIndicator();
+}
+
+function pageDisplayWidth() {
+  const avail = $('scroller').clientWidth - 32;
+  return Math.round(Math.min(avail, 860) * zoom);
+}
+function applySizes() {
+  const w = pageDisplayWidth(), h = Math.round(w * H / W);
+  pages.forEach(p => { p.el.style.width = w + 'px'; p.el.style.height = h + 'px'; });
+}
+function ensureCanvas(p) {
+  if (!p.visible) return;
+  const w = p.el.clientWidth;
+  const px = Math.min(Math.round(w * dpr), MAX_PX);
+  const py = Math.round(px * H / W);
+  if (p.canvas.width !== px || p.canvas.height !== py) { p.canvas.width = px; p.canvas.height = py; }
+  renderPage(p);
+}
+function rerenderVisible() { pages.forEach(p => { if (p.visible) ensureCanvas(p); }); }
+
+function currentPageIndex() {
+  const sc = $('scroller');
+  const mid = sc.scrollTop + sc.clientHeight / 2;
+  let best = 0, bd = Infinity;
+  pages.forEach((p, i) => {
+    const c = p.el.offsetTop + p.el.offsetHeight / 2;
+    const d = Math.abs(c - mid);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+function updateIndicator() {
+  if (!pages.length) return;
+  $('pageInd').textContent = `${currentPageIndex() + 1} / ${pages.length}`;
+}
+$('scroller').addEventListener('scroll', updateIndicator, { passive: true });
+
+async function addPage(afterIndex, tpl) {
+  const p = { id: uid(), strokes: [], tpl: tpl || null, undo: [], redo: [] };
+  pages.splice(afterIndex + 1, 0, p);
+  current.pageIds.splice(afterIndex + 1, 0, p.id);
+  current.updated = Date.now();
+  await DB.put('pages', { id: p.id, strokes: [], tpl: p.tpl });
+  await DB.put('notebooks', current);
+  buildPages();
+  requestAnimationFrame(() => { $('scroller').scrollTop = p.el.offsetTop - 20; updateIndicator(); });
+  lastPage = p;
+  updateUndoButtons();
+}
+$('addPageBtn').onclick = () => openPagePicker('add', currentPageIndex());
+
+/* --- page type picker (new page / change this page) --- */
+let picker = null;
+function openPagePicker(mode, index) {
+  picker = { mode, index };
+  const cur = pages[index] ? (pages[index].tpl || current.template) : current.template;
+  $('pTitle').textContent = mode === 'add' ? 'עמוד חדש' : `סוג דף לעמוד ${index + 1}`;
+  const tp = $('pTemplates'); tp.innerHTML = '';
+  TEMPLATES.forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.className = 'tpl ' + k + (k === cur ? ' active' : '');
+    b.innerHTML = `<span>${label}</span>`;
+    b.onclick = () => choosePageType(k);
+    tp.appendChild(b);
+  });
+  $('pageModal').classList.remove('hidden');
+}
+function closePagePicker() { $('pageModal').classList.add('hidden'); picker = null; }
+async function choosePageType(k) {
+  const pk = picker; closePagePicker();
+  if (!pk) return;
+  if (pk.mode === 'add') { await addPage(pk.index, k); toast('נוסף עמוד ' + TEMPLATES.find(t => t[0] === k)[1]); }
+  else { const p = pages[pk.index]; p.tpl = k; renderPage(p); scheduleSave(p); }
+}
+$('pCancel').onclick = closePagePicker;
+$('pageModal').addEventListener('pointerdown', e => { if (e.target.id === 'pageModal') closePagePicker(); });
+
+async function deletePage() {
+  const i = currentPageIndex(), p = pages[i];
+  if (!confirm(`למחוק את עמוד ${i + 1}?`)) return;
+  if (pages.length === 1) {   // keep at least one page: clear it instead
+    pushUndo(p); p.strokes = []; renderPage(p); scheduleSave(p); return;
+  }
+  clearTimeout(saveTimers.get(p.id)); saveTimers.delete(p.id);
+  pages.splice(i, 1);
+  current.pageIds.splice(i, 1);
+  current.updated = Date.now();
+  await DB.del('pages', p.id);
+  await DB.put('notebooks', current);
+  if (lastPage === p) lastPage = pages[Math.min(i, pages.length - 1)];
+  const st = $('scroller').scrollTop;
+  buildPages();
+  $('scroller').scrollTop = st;
+  updateUndoButtons();
+  toast('העמוד נמחק');
+}
+
+/* ================= Rendering ================= */
+function pctx(p) {
+  const ctx = p.canvas.getContext('2d');
+  const s = p.canvas.width / W;
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  return ctx;
+}
+function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function drawTemplate(ctx, nb, pageTpl) {
+  const tpl = pageTpl || nb.template;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = nb.paper === 'cream' ? '#fbf6ea' : '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (tpl === 'lined') {
+    ctx.strokeStyle = '#c9d6ea'; ctx.lineWidth = 1.6;
+    for (let y = 150; y < H - 50; y += 46) line(ctx, 40, y, W - 40, y);
+    ctx.strokeStyle = '#f0b4b4'; ctx.lineWidth = 1.6;
+    line(ctx, W - 110, 0, W - 110, H);
+  } else if (tpl === 'grid') {
+    ctx.strokeStyle = '#e2e6ed'; ctx.lineWidth = 1.2;
+    for (let x = 40; x < W; x += 40) line(ctx, x, 0, x, H);
+    for (let y = 40; y < H; y += 40) line(ctx, 0, y, W, y);
+  } else if (tpl === 'dots') {
+    ctx.fillStyle = '#bcc3cf';
+    for (let y = 40; y < H; y += 40) for (let x = 40; x < W; x += 40) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 6.3); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+/* --- pen & highlighter --- */
+const pw = (s, p) => Math.max(0.6, s.w * (0.35 + p * 1.3));
+function penStyle(ctx, s) { ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+function penSegment(ctx, s, i) {     // segment ending at midpoint(P[i-1], P[i])
+  const a = s.pts;
+  const x1 = a[(i - 1) * 3], y1 = a[(i - 1) * 3 + 1], p1 = a[(i - 1) * 3 + 2];
+  const x2 = a[i * 3], y2 = a[i * 3 + 1];
+  let sx = x1, sy = y1;
+  if (i > 1) { sx = (a[(i - 2) * 3] + x1) / 2; sy = (a[(i - 2) * 3 + 1] + y1) / 2; }
+  penStyle(ctx, s);
+  ctx.lineWidth = pw(s, p1);
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2); ctx.stroke();
+}
+function penTail(ctx, s) {
+  const a = s.pts, n = a.length / 3;
+  penStyle(ctx, s);
+  if (n === 1) { ctx.beginPath(); ctx.arc(a[0], a[1], pw(s, a[2]) / 2, 0, 6.3); ctx.fill(); return; }
+  const i = n - 1;
+  const sx = (a[(i - 1) * 3] + a[i * 3]) / 2, sy = (a[(i - 1) * 3 + 1] + a[i * 3 + 1]) / 2;
+  ctx.lineWidth = pw(s, a[i * 3 + 2]);
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(a[i * 3], a[i * 3 + 1]); ctx.stroke();
+}
+function drawInk(ctx, s) {
+  const a = s.pts, n = a.length / 3;
+  if (s.t === 'hl') {
+    ctx.save();
+    ctx.globalAlpha = 0.38; ctx.globalCompositeOperation = 'multiply';
+    ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (n === 1) { ctx.arc(a[0], a[1], s.w / 2, 0, 6.3); ctx.fill(); ctx.restore(); return; }
+    ctx.moveTo(a[0], a[1]);
+    for (let i = 1; i < n - 1; i++) {
+      ctx.quadraticCurveTo(a[i * 3], a[i * 3 + 1], (a[i * 3] + a[(i + 1) * 3]) / 2, (a[i * 3 + 1] + a[(i + 1) * 3 + 1]) / 2);
+    }
+    ctx.lineTo(a[(n - 1) * 3], a[(n - 1) * 3 + 1]);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  for (let i = 1; i < n; i++) penSegment(ctx, s, i);
+  penTail(ctx, s);
+}
+
+/* --- images --- */
+const imgCache = new Map();
+function getImg(item) {
+  let im = imgCache.get(item.id);
+  if (!im) {
+    im = new Image();
+    im.onload = () => pages.forEach(pp => { if (pp.visible && pp.strokes.some(s => s.id === item.id)) renderPage(pp); });
+    im.src = item.src;
+    imgCache.set(item.id, im);
+  }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function imgReady(item) {
+  getImg(item);
+  const im = imgCache.get(item.id);
+  if (im.complete) return Promise.resolve();
+  return new Promise(res => { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
+}
+function drawImageItem(ctx, s) {
+  const im = getImg(s);
+  if (!im) return;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(im, s.x, s.y, s.w, s.h);
+}
+
+/* --- text --- */
+const mctx = document.createElement('canvas').getContext('2d');
+const textFont = s => `500 ${s.size}px -apple-system, "SF Pro Text", "Segoe UI", Arial, sans-serif`;
+function textBox(s) {
+  mctx.font = textFont(s);
+  const lines = s.text.split('\n');
+  const w = Math.max(10, ...lines.map(l => mctx.measureText(l).width));
+  return [s.x, s.y, s.x + w, s.y + lines.length * s.size * 1.3];
+}
+function drawText(ctx, s) {
+  const b = s.b || (s.b = textBox(s));
+  ctx.save();
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.font = textFont(s);
+  ctx.fillStyle = s.c;
+  ctx.textBaseline = 'top';
+  const rtl = hasHebrew(s.text);
+  ctx.direction = rtl ? 'rtl' : 'ltr';
+  ctx.textAlign = rtl ? 'right' : 'left';
+  const x = rtl ? b[2] : b[0];
+  s.text.split('\n').forEach((l, i) => ctx.fillText(l, x, s.y + i * s.size * 1.3 + s.size * 0.1));
+  ctx.restore();
+}
+
+function drawStroke(ctx, s) {
+  if (s.t === 'img') drawImageItem(ctx, s);
+  else if (s.t === 'text') drawText(ctx, s);
+  else drawInk(ctx, s);
+}
+function drawAll(ctx, p) {
+  for (const s of p.strokes) if (s.t === 'img') drawImageItem(ctx, s);   // images under the ink
+  for (const s of p.strokes) if (s.t !== 'img') drawStroke(ctx, s);
+}
+function renderPage(p) {
+  if (!p.visible || !p.canvas || p.canvas.width < 2) return;
+  const ctx = pctx(p);
+  drawTemplate(ctx, current, p.tpl);
+  if (p.pdf) drawPdfPage(ctx, p);
+  drawAll(ctx, p);
+}
+function bbox(s) {
+  if (s.t === 'img') return [s.x, s.y, s.x + s.w, s.y + s.h];
+  if (s.t === 'text') return textBox(s);
+  const a = s.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < a.length; i += 3) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); }
+  return [x0, y0, x1, y1];
+}
+
+/* ================= Books (PDF) ================= */
+let pdfLib = null;
+function loadPdfLib() {
+  if (pdfLib) return pdfLib;
+  pdfLib = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'lib/pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; res(window.pdfjsLib); };
+    s.onerror = () => { pdfLib = null; rej(new Error('לא הצלחתי לטעון את קורא ה-PDF (צריך אינטרנט בפעם הראשונה)')); };
+    document.head.appendChild(s);
+  });
+  return pdfLib;
+}
+const pdfDocs = new Map();      // fileId → Promise<PDFDocument>
+function pdfDoc(fileId) {
+  if (!pdfDocs.has(fileId)) {
+    pdfDocs.set(fileId, (async () => {
+      const lib = await loadPdfLib();
+      const f = await DB.get('files', fileId);
+      if (!f) throw new Error('קובץ הספר חסר');
+      const data = f.blob ? new Uint8Array(await f.blob.arrayBuffer()) : new Uint8Array(f.data);
+      return lib.getDocument({ data }).promise;
+    })().catch(e => { pdfDocs.delete(fileId); throw e; }));
+  }
+  return pdfDocs.get(fileId);
+}
+const pdfCache = new Map();     // "file:page" → canvas (only the last few pages stay in memory)
+const pdfPending = new Map();
+const PDF_CACHE_MAX = 10;
+function pdfBitmap(ref) {
+  const key = ref.file + ':' + ref.page;
+  if (pdfCache.has(key)) { const c = pdfCache.get(key); pdfCache.delete(key); pdfCache.set(key, c); return Promise.resolve(c); }
+  if (pdfPending.has(key)) return pdfPending.get(key);
+  const job = (async () => {
+    const doc = await pdfDoc(ref.file);
+    const page = await doc.getPage(ref.page);
+    const vp1 = page.getViewport({ scale: 1 });
+    const scale = Math.min(3, 1500 / vp1.width);
+    const vp = page.getViewport({ scale });
+    const c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    pdfCache.set(key, c);
+    while (pdfCache.size > PDF_CACHE_MAX) { const k = pdfCache.keys().next().value; const old = pdfCache.get(k); old.width = old.height = 1; pdfCache.delete(k); }
+    return c;
+  })().finally(() => pdfPending.delete(key));
+  pdfPending.set(key, job);
+  return job;
+}
+// draws the book page to fit inside the notebook page
+function drawPdfPage(ctx, p) {
+  const key = p.pdf.file + ':' + p.pdf.page;
+  const c = pdfCache.get(key);
+  if (!c) {
+    ctx.save(); ctx.fillStyle = '#9aa0aa'; ctx.font = '600 28px -apple-system, Arial'; ctx.textAlign = 'center';
+    ctx.fillText('טוען עמוד…', W / 2, H / 2); ctx.restore();
+    pdfBitmap(p.pdf).then(() => { if (p.visible) renderPage(p); }).catch(err => { if (p.visible) toast(err.message || 'שגיאה בטעינת הספר', 4000); });
+    return;
+  }
+  const k = Math.min(W / c.width, H / c.height);
+  const w = c.width * k, h = c.height * k;
+  ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(c, (W - w) / 2, (H - h) / 2, w, h);
+  ctx.restore();
+}
+
+async function importBook(file) {
+  let doc;
+  try {
+    toast('פותח את הספר…', 60000);
+    const lib = await loadPdfLib();
+    const buf = await file.arrayBuffer();
+    doc = await lib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+    const fileId = uid();
+    await DB.put('files', { id: fileId, name: file.name, blob: new Blob([buf], { type: 'application/pdf' }) });
+    const n = doc.numPages, pageIds = [];
+    for (let i = 1; i <= n; i++) {
+      const id = uid(); pageIds.push(id);
+      await DB.put('pages', { id, strokes: [], tpl: 'blank', pdf: { file: fileId, page: i } });
+      if (i % 25 === 0) toast(`מכין עמודים… ${i}/${n}`, 60000);
+    }
+    // small cover picture from page 1
+    let thumb = null;
+    try {
+      const pg = await doc.getPage(1), vp1 = pg.getViewport({ scale: 1 });
+      const vp = pg.getViewport({ scale: 300 / vp1.width });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: x, viewport: vp }).promise;
+      thumb = c.toDataURL('image/jpeg', 0.75);
+    } catch (e) {}
+    const nb = { id: uid(), name: file.name.replace(/\.pdf$/i, ''), cover: '#264653', template: 'blank', paper: 'white',
+                 kind: 'book', fileId, thumb, pageIds, created: Date.now(), updated: Date.now() };
+    await DB.put('notebooks', nb);
+    notebooks.push(nb);
+    pdfDocs.set(fileId, Promise.resolve(doc));
+    renderLibrary();
+    toast(`הספר נוסף · ${n} עמודים`, 3000);
+  } catch (e) {
+    toast('לא הצלחתי לפתוח את ה-PDF: ' + (e && e.message || e), 5000);
+  }
+}
+$('bookBtn').onclick = () => $('bookFile').click();
+$('bookFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBook(f); };
+
+/* ================= Saving ================= */
+const saveTimers = new Map();
+function scheduleSave(p) {
+  clearTimeout(saveTimers.get(p.id));
+  saveTimers.set(p.id, setTimeout(() => savePageNow(p), 450));
+  if (current) current.updated = Date.now();
+  updateUndoButtons();
+}
+function savePageNow(p) {
+  saveTimers.delete(p.id);
+  DB.put('pages', { id: p.id, strokes: p.strokes, tpl: p.tpl || null, pdf: p.pdf || null }).then(flashSaved).catch(() => toast('שגיאה בשמירה!'));
+  if (current) DB.put('notebooks', current);
+}
+function flushSaves() {
+  for (const [id, t] of [...saveTimers]) {
+    clearTimeout(t);
+    const p = pages.find(x => x.id === id);
+    if (p) savePageNow(p); else saveTimers.delete(id);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSaves(); });
+window.addEventListener('pagehide', flushSaves);
+
+/* ================= Undo / redo ================= */
+function pushUndo(p) { p.undo.push(p.strokes.slice()); if (p.undo.length > 80) p.undo.shift(); p.redo = []; }
+function undo() {
+  const p = lastPage; if (!p || !p.undo.length) return;
+  p.redo.push(p.strokes); p.strokes = p.undo.pop(); renderPage(p); scheduleSave(p); showSelection();
+}
+function redo() {
+  const p = lastPage; if (!p || !p.redo.length) return;
+  p.undo.push(p.strokes); p.strokes = p.redo.pop(); renderPage(p); scheduleSave(p); showSelection();
+}
+function updateUndoButtons() {
+  $('undoBtn').disabled = !(lastPage && lastPage.undo.length);
+  $('redoBtn').disabled = !(lastPage && lastPage.redo.length);
+}
+$('undoBtn').onclick = undo;
+$('redoBtn').onclick = redo;
+
+/* ================= Toolbar ================= */
+function updateToolbar() {
+  const tool = settings.tool;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+  const pal = $('palette');
+  pal.innerHTML = '';
+  const noColor = tool === 'eraser' || tool === 'select';
+  pal.classList.toggle('hidden', noColor);
+  if (tool !== 'select' && sel) { sel = null; showSelection(); }
+  if (!noColor) {
+    const isHl = tool === 'hl';
+    const list = isHl ? HLS : INKS;
+    const cur = isHl ? settings.hlColor : settings.penColor;
+    const setColor = c => {
+      if (isHl) settings.hlColor = c; else settings.penColor = c;
+      saveSettings();
+    };
+    list.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'swatch' + (c.toLowerCase() === cur.toLowerCase() ? ' active' : '');
+      b.style.background = c;
+      b.onclick = () => { setColor(c); updateToolbar(); };
+      pal.appendChild(b);
+    });
+    const custom = document.createElement('label');
+    custom.className = 'swatch custom' + (list.map(x => x.toLowerCase()).includes(cur.toLowerCase()) ? '' : ' active');
+    const inp = document.createElement('input');
+    inp.type = 'color'; inp.value = cur;
+    inp.oninput = () => setColor(inp.value);
+    inp.onchange = updateToolbar;
+    custom.appendChild(inp);
+    pal.appendChild(custom);
+  }
+  const sz = $('size');
+  sz.classList.toggle('hidden', tool === 'select');
+  if (tool === 'pen') { sz.min = 1; sz.max = 12; sz.step = 0.5; sz.value = settings.penSize; }
+  else if (tool === 'hl') { sz.min = 8; sz.max = 50; sz.step = 1; sz.value = settings.hlSize; }
+  else if (tool === 'eraser') { sz.min = 6; sz.max = 70; sz.step = 1; sz.value = settings.eraserSize; }
+  else if (tool === 'text') { sz.min = 18; sz.max = 110; sz.step = 1; sz.value = settings.textSize; }
+  $('pencilToggle').classList.toggle('on', settings.pencilOnly);
+  updateUndoButtons();
+}
+const TOOL_TIPS = { select: 'הקף עם העט כדי לבחור · הקף שאלה ולחץ "✨ תשובה"', text: 'לחץ על הדף במקום שבו תרצה לכתוב' };
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+  settings.tool = b.dataset.tool; saveSettings(); updateToolbar();
+  if (TOOL_TIPS[settings.tool]) toast(TOOL_TIPS[settings.tool]);
+});
+$('size').oninput = e => {
+  const v = parseFloat(e.target.value), t = settings.tool;
+  if (t === 'pen') settings.penSize = v; else if (t === 'hl') settings.hlSize = v;
+  else if (t === 'eraser') settings.eraserSize = v; else if (t === 'text') settings.textSize = v;
+  saveSettings();
+};
+
+/* ================= Menu ================= */
+function openMenu() { $('menu').classList.remove('hidden'); $('menuBackdrop').classList.remove('hidden'); }
+function closeMenu() { $('menu').classList.add('hidden'); $('menuBackdrop').classList.add('hidden'); }
+$('menuBtn').onclick = openMenu;
+$('menuBackdrop').onclick = closeMenu;
+$('verLabel').textContent = 'גרסה ' + VERSION;
+$('mPencil').onclick = () => {
+  settings.pencilOnly = !settings.pencilOnly; saveSettings(); updateToolbar();
+  toast(settings.pencilOnly ? 'רק העט מצייר, אצבע גוללת' : 'גם אצבע מציירת (גלילה בשתי אצבעות)');
+};
+$('mPageType').onclick = () => { closeMenu(); openPagePicker('change', currentPageIndex()); };
+$('mSettings').onclick = () => { closeMenu(); openModal(current); };
+$('mExport').onclick = () => { closeMenu(); exportPage(); };
+$('mPrint').onclick = () => { closeMenu(); printNotebook(); };
+$('mAI').onclick = () => { closeMenu(); openAISettings(); };
+$('mZoom').onclick = () => { closeMenu(); zoom = 1; applySizes(); rerenderVisible(); };
+$('mClear').onclick = () => {
+  closeMenu();
+  const i = currentPageIndex(), p = pages[i];
+  if (!p.strokes.length) return;
+  if (!confirm(`לנקות את עמוד ${i + 1}?`)) return;
+  lastPage = p; pushUndo(p); p.strokes = []; renderPage(p); scheduleSave(p);
+};
+$('mDelPage').onclick = () => { closeMenu(); deletePage(); };
+
+/* ================= Input state ================= */
+const scroller = $('scroller');
+const ring = $('ring');
+const touches = new Map();
+let drawing = null, base = null, pinch = null, lastMove = null, inertia = null;
+let sel = null;          // {p, ids:Set} — current selection
+let drag = null;         // move / resize / lasso in progress
+let tapCandidate = null; // finger tap for the text tool
+
+function pageFromEvent(e) {
+  const t = e.target && e.target.closest ? e.target : document.elementFromPoint(e.clientX, e.clientY);
+  const el = t && t.closest && t.closest('.page');
+  return el ? el._page : null;
+}
+function toPage(e, p) {
+  const r = p.canvas.getBoundingClientRect();
+  const pr = e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5;
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, p: pr };
+}
+function showRing(e, p) {
+  const scale = p.canvas.getBoundingClientRect().width / W;
+  const d = settings.eraserSize * 2 * scale;
+  ring.style.width = ring.style.height = d + 'px';
+  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  ring.classList.remove('hidden');
+}
+function snapshotCanvas(p) {
+  base = document.createElement('canvas');
+  base.width = p.canvas.width; base.height = p.canvas.height;
+  base.getContext('2d').drawImage(p.canvas, 0, 0);
+}
+function restoreBase(p) {
+  const ctx = p.canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(base, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  const sc = p.canvas.width / W; ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  return ctx;
+}
+
+/* ================= Drawing ================= */
+function startStroke(e, p, byTouch) {
+  lastPage = p;
+  pushUndo(p);
+  const pt = toPage(e, p);
+  if (settings.tool === 'eraser') {
+    drawing = { id: e.pointerId, p, erase: true, changed: false, last: pt, touch: byTouch };
+    showRing(e, p);
+    eraseSeg(p, pt, pt);
+    return;
+  }
+  const hl = settings.tool === 'hl';
+  const s = { t: hl ? 'hl' : 'pen', id: uid(), c: hl ? settings.hlColor : settings.penColor, w: hl ? settings.hlSize : settings.penSize,
+              pts: [r1(pt.x), r1(pt.y), r2(pt.p)] };
+  drawing = { id: e.pointerId, p, s, sp: pt.p, touch: byTouch, straight: false, shape: null, anchor: pt, hold: null, len: 0 };
+  snapshotCanvas(p);
+  if (hl) drawInk(pctx(p), s);
+  armHold(drawing);
+}
+
+/* --- hold still → straight line or circle --- */
+function armHold(d) { clearTimeout(d.hold); d.hold = setTimeout(() => straighten(d), HOLD_MS); }
+function snapEnd(x0, y0, x, y) {
+  const ang = Math.atan2(y - y0, x - x0), len = Math.hypot(x - x0, y - y0);
+  const step = Math.PI / 4;                       // snap to 0°, 45°, 90°...
+  const snapped = Math.round(ang / step) * step;
+  if (Math.abs(ang - snapped) < 0.07) return [x0 + Math.cos(snapped) * len, y0 + Math.sin(snapped) * len];
+  return [x, y];
+}
+function straighten(d) {
+  if (drawing !== d || d.straight) return;
+  const a = d.s.pts, n = a.length / 3;
+  if (n < 3 || d.len < 25) return;
+  let ps = 0; for (let i = 2; i < a.length; i += 3) ps += a[i];
+  const pAvg = r2(ps / n);
+  const b = bbox(d.s), bw = b[2] - b[0], bh = b[3] - b[1];
+  const gap = Math.hypot(a[(n - 1) * 3] - a[0], a[(n - 1) * 3 + 1] - a[1]);
+  if (bw > 30 && bh > 30 && gap < 0.3 * Math.max(bw, bh) && d.len > 1.2 * (bw + bh)) {
+    // closed loop → ellipse (or perfect circle if it's round enough)
+    let rx = bw / 2, ry = bh / 2;
+    if (Math.min(rx, ry) / Math.max(rx, ry) > 0.8) rx = ry = (rx + ry) / 2;
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, pts = [];
+    for (let i = 0; i <= 72; i++) { const t = i / 72 * Math.PI * 2; pts.push(r1(cx + Math.cos(t) * rx), r1(cy + Math.sin(t) * ry), pAvg); }
+    d.s.pts = pts; d.shape = 'ellipse';
+  } else {
+    const [ex, ey] = snapEnd(a[0], a[1], a[(n - 1) * 3], a[(n - 1) * 3 + 1]);
+    d.s.pts = [a[0], a[1], pAvg, r1(ex), r1(ey), pAvg];
+    d.shape = 'line';
+  }
+  d.straight = true;
+  drawInk(restoreBase(d.p), d.s);
+}
+
+function moveStroke(ev) {
+  const d = drawing, p = d.p, pt = toPage(ev, p);
+  if (d.erase) { eraseSeg(p, d.last, pt); d.last = pt; showRing(ev, p); return; }
+  const a = d.s.pts;
+  if (d.straight) {
+    if (d.shape === 'line') {          // after straightening, the pen moves the end of the line
+      const [ex, ey] = snapEnd(a[0], a[1], pt.x, pt.y);
+      a[3] = r1(ex); a[4] = r1(ey);
+      drawInk(restoreBase(p), d.s);
+    }
+    return;
+  }
+  const n = a.length / 3;
+  const step = Math.hypot(pt.x - a[(n - 1) * 3], pt.y - a[(n - 1) * 3 + 1]);
+  if (step < 0.8) return;
+  d.len += step;
+  d.sp = d.sp * 0.6 + pt.p * 0.4;
+  a.push(r1(pt.x), r1(pt.y), r2(d.sp));
+  if (Math.hypot(pt.x - d.anchor.x, pt.y - d.anchor.y) > 5) { d.anchor = pt; armHold(d); }
+  if (d.s.t === 'hl') drawInk(restoreBase(p), d.s);
+  else penSegment(pctx(p), d.s, n);
+}
+
+function finishStroke() {
+  const d = drawing; drawing = null; base = null;
+  clearTimeout(d.hold);
+  ring.classList.add('hidden');
+  if (d.erase) {
+    if (!d.changed) d.p.undo.pop(); else scheduleSave(d.p);
+    updateUndoButtons();
+    return;
+  }
+  const s = d.s;
+  if (s.t === 'pen' && !d.straight) penTail(pctx(d.p), s);
+  s.b = bbox(s);
+  d.p.strokes.push(s);
+  scheduleSave(d.p);
+}
+
+function abortStroke() {
+  if (!drawing) return;
+  const p = drawing.p;
+  const restored = p.undo.pop();
+  if (restored) p.strokes = restored;
+  clearTimeout(drawing.hold);
+  drawing = null; base = null;
+  ring.classList.add('hidden');
+  renderPage(p);
+  updateUndoButtons();
+}
+
+/* --- eraser (ink only; images and text are deleted with the selection tool) --- */
+function distPtSeg(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+  let t = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0;
+  t = clamp(t, 0, 1);
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+function inkHit(s, x, y, r) {
+  if (s.t !== 'pen' && s.t !== 'hl') return false;
+  const rr = r + s.w / 2;
+  const b = s.b || (s.b = bbox(s));
+  if (x < b[0] - rr || x > b[2] + rr || y < b[1] - rr || y > b[3] + rr) return false;
+  const a = s.pts, n = a.length / 3;
+  if (n === 1) return Math.hypot(a[0] - x, a[1] - y) <= rr;
+  for (let i = 1; i < n; i++) {
+    if (distPtSeg(x, y, a[(i - 1) * 3], a[(i - 1) * 3 + 1], a[i * 3], a[i * 3 + 1]) <= rr) return true;
+  }
+  return false;
+}
+function eraseSeg(p, from, to) {
+  const r = settings.eraserSize;
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  const steps = Math.max(1, Math.ceil(len / (r / 2)));
+  const before = p.strokes.length;
+  p.strokes = p.strokes.filter(s => {
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      if (inkHit(s, from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, r)) return false;
+    }
+    return true;
+  });
+  if (p.strokes.length !== before) { drawing.changed = true; renderPage(p); }
+}
+
+/* ================= Selection (lasso, move, resize) ================= */
+function cloneItem(s) {
+  const c = Object.assign({}, s);
+  if (s.pts) c.pts = s.pts.slice();
+  if (s.b) c.b = s.b.slice();
+  return c;
+}
+function itemBox(s) {
+  const b = s.b || (s.b = bbox(s));
+  const pad = (s.t === 'pen' || s.t === 'hl') ? s.w / 2 : 0;
+  return [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
+}
+function selItems() { return sel ? sel.p.strokes.filter(s => sel.ids.has(s.id)) : []; }
+function selBox() {
+  const items = selItems();
+  if (!items.length) return sel && sel.region ? sel.region.slice() : null;
+  let b = [Infinity, Infinity, -Infinity, -Infinity];
+  items.forEach(s => { const q = itemBox(s); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; });
+  return b;
+}
+function hitItem(p, pt) {
+  for (let i = p.strokes.length - 1; i >= 0; i--) {
+    const s = p.strokes[i];
+    if (s.t === 'img' || s.t === 'text') {
+      const b = itemBox(s);
+      if (pt.x >= b[0] && pt.x <= b[2] && pt.y >= b[1] && pt.y <= b[3]) return s;
+    } else if (inkHit(s, pt.x, pt.y, 10)) return s;
+  }
+  return null;
+}
+function pointInPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
+    const xi = poly[i], yi = poly[i + 1], xj = poly[j], yj = poly[j + 1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+function showSelection() {
+  document.querySelectorAll('.sel').forEach(el => el.remove());
+  if (!sel) return;
+  const b = selBox();
+  if (!b || !sel.p.el) { sel = null; return; }
+  const pad = 8;
+  const el = document.createElement('div');
+  el.className = 'sel';
+  el.style.left = ((b[0] - pad) / W * 100) + '%';
+  el.style.top = ((b[1] - pad) / H * 100) + '%';
+  el.style.width = ((b[2] - b[0] + pad * 2) / W * 100) + '%';
+  el.style.height = ((b[3] - b[1] + pad * 2) / H * 100) + '%';
+  const rs = document.createElement('div'); rs.className = 'h-resize';
+  const bar = document.createElement('div'); bar.className = 'h-bar';
+  bar.addEventListener('pointerdown', ev => ev.stopPropagation());
+  const items = selItems();
+  const ask = document.createElement('button'); ask.textContent = '✨ תשובה';
+  ask.onclick = () => answerSelection();
+  bar.appendChild(ask);
+  if (!items.length) { rs.style.display = 'none'; el.append(rs, bar); sel.p.el.appendChild(el); return; }
+  if (items.length === 1 && items[0].t === 'text') {
+    const ed = document.createElement('button'); ed.textContent = 'עריכה';
+    ed.onclick = () => editText(sel.p, items[0]);
+    bar.appendChild(ed);
+  }
+  const dup = document.createElement('button'); dup.textContent = 'שכפול';
+  dup.onclick = duplicateSelection;
+  const del = document.createElement('button'); del.className = 'del'; del.textContent = 'מחיקה';
+  del.onclick = deleteSelection;
+  bar.append(dup, del);
+  el.append(rs, bar);
+  sel.p.el.appendChild(el);
+}
+function deleteSelection() {
+  if (!sel) return;
+  const p = sel.p;
+  lastPage = p; pushUndo(p);
+  p.strokes = p.strokes.filter(s => !sel.ids.has(s.id));
+  sel = null; renderPage(p); scheduleSave(p); showSelection();
+}
+function duplicateSelection() {
+  if (!sel) return;
+  const p = sel.p;
+  lastPage = p; pushUndo(p);
+  const ids = new Set();
+  selItems().forEach(s => {
+    const c = cloneItem(s); c.id = uid();
+    if (c.pts) for (let i = 0; i < c.pts.length; i += 3) { c.pts[i] += 30; c.pts[i + 1] += 30; }
+    else { c.x += 30; c.y += 30; }
+    if (c.t === 'img') { imgCache.set(c.id, imgCache.get(s.id)); }
+    c.b = bbox(c);
+    p.strokes.push(c); ids.add(c.id);
+  });
+  sel = { p, ids };
+  renderPage(p); scheduleSave(p); showSelection();
+}
+
+function trySelectDown(e, allowLasso) {
+  const pg = pageFromEvent(e);
+  if (!pg) return false;
+  const pt = toPage(e, pg);
+  if (sel && sel.p === pg && sel.ids.size) {
+    if (e.target.classList && e.target.classList.contains('h-resize')) return beginTransform(e, pg, pt, 'resize');
+    const b = selBox();
+    if (b && pt.x >= b[0] - 10 && pt.x <= b[2] + 10 && pt.y >= b[1] - 10 && pt.y <= b[3] + 10) return beginTransform(e, pg, pt, 'move');
+  }
+  const hit = hitItem(pg, pt);
+  if (hit) { sel = { p: pg, ids: new Set([hit.id]) }; return beginTransform(e, pg, pt, 'move'); }
+  if (sel) { sel = null; showSelection(); }
+  if (!allowLasso) return false;
+  lastPage = pg;
+  snapshotCanvas(pg);
+  drag = { id: e.pointerId, p: pg, mode: 'lasso', pts: [pt.x, pt.y], touch: e.pointerType === 'touch' };
+  try { scroller.setPointerCapture(e.pointerId); } catch (err) {}
+  return true;
+}
+function beginTransform(e, pg, pt, mode) {
+  lastPage = pg; pushUndo(pg);
+  const orig = new Map();
+  pg.strokes = pg.strokes.map(s => {
+    if (!sel.ids.has(s.id)) return s;
+    orig.set(s.id, cloneItem(s));
+    return cloneItem(s);                         // copies, so undo keeps the old version
+  });
+  drag = { id: e.pointerId, p: pg, mode, start: pt, orig, box: selBox(), moved: false, touch: e.pointerType === 'touch' };
+  if (sel.ids.size) sel.region = null;
+  try { scroller.setPointerCapture(e.pointerId); } catch (err) {}
+  showSelection();
+  return true;
+}
+function moveDrag(e) {
+  const d = drag, pt = toPage(e, d.p);
+  if (d.mode === 'lasso') {
+    d.pts.push(pt.x, pt.y);
+    const ctx = restoreBase(d.p);
+    ctx.save();
+    ctx.setLineDash([10, 8]); ctx.strokeStyle = '#2f6fde'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(47,111,222,.06)';
+    ctx.beginPath(); ctx.moveTo(d.pts[0], d.pts[1]);
+    for (let i = 2; i < d.pts.length; i += 2) ctx.lineTo(d.pts[i], d.pts[i + 1]);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  const dx = pt.x - d.start.x, dy = pt.y - d.start.y;
+  if (Math.hypot(dx, dy) > 2) d.moved = true;
+  const bx = d.box[0], by = d.box[1], bw = Math.max(1, d.box[2] - d.box[0]);
+  const k = Math.max(0.15, (bw + dx) / bw);
+  d.p.strokes.forEach(s => {
+    const o = d.orig.get(s.id);
+    if (!o) return;
+    if (d.mode === 'move') {
+      if (s.pts) for (let i = 0; i < s.pts.length; i += 3) { s.pts[i] = o.pts[i] + dx; s.pts[i + 1] = o.pts[i + 1] + dy; }
+      else { s.x = o.x + dx; s.y = o.y + dy; }
+    } else {
+      if (s.pts) { for (let i = 0; i < s.pts.length; i += 3) { s.pts[i] = bx + (o.pts[i] - bx) * k; s.pts[i + 1] = by + (o.pts[i + 1] - by) * k; } s.w = o.w * k; }
+      else if (s.t === 'img') { s.x = bx + (o.x - bx) * k; s.y = by + (o.y - by) * k; s.w = o.w * k; s.h = o.h * k; }
+      else if (s.t === 'text') { s.x = bx + (o.x - bx) * k; s.y = by + (o.y - by) * k; s.size = Math.max(8, o.size * k); }
+    }
+    s.b = bbox(s);
+  });
+  renderPage(d.p);
+  showSelection();
+}
+function endDrag() {
+  const d = drag; drag = null;
+  if (d.mode === 'lasso') {
+    base = null;
+    const poly = d.pts, ids = new Set();
+    if (poly.length >= 6) {
+      d.p.strokes.forEach(s => {
+        if (s.pts) {
+          let inside = 0; const n = s.pts.length / 3;
+          for (let i = 0; i < s.pts.length; i += 3) if (pointInPoly(s.pts[i], s.pts[i + 1], poly)) inside++;
+          if (inside / n >= 0.5) ids.add(s.id);
+        } else {
+          const b = itemBox(s);
+          if (pointInPoly((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, poly)) ids.add(s.id);
+        }
+      });
+    }
+    renderPage(d.p);
+    let region = null;
+    if (poly.length >= 6) {
+      const xs = poly.filter((v, i) => i % 2 === 0), ys = poly.filter((v, i) => i % 2 === 1);
+      region = [Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys)), Math.min(W, Math.max(...xs)), Math.min(H, Math.max(...ys))];
+      if (region[2] - region[0] < 20 || region[3] - region[1] < 20) region = null;
+    }
+    sel = (ids.size || region) ? { p: d.p, ids, region } : null;
+    showSelection();
+    return;
+  }
+  if (!d.moved) d.p.undo.pop(); else scheduleSave(d.p);
+  updateUndoButtons();
+}
+
+/* ================= Text ================= */
+let textCtx = null;
+function openTextModal(title, value, okLabel, onOk) {
+  textCtx = onOk;
+  $('tTitle').textContent = title;
+  $('tOk').textContent = okLabel;
+  $('tInput').value = value || '';
+  $('textModal').classList.remove('hidden');
+  setTimeout(() => $('tInput').focus(), 60);
+}
+function closeTextModal() { $('textModal').classList.add('hidden'); $('tInput').blur(); textCtx = null; }
+$('tCancel').onclick = closeTextModal;
+$('tOk').onclick = () => { const v = $('tInput').value.replace(/\s+$/, ''); const fn = textCtx; closeTextModal(); if (fn && v.trim()) fn(v); };
+$('textModal').addEventListener('pointerdown', e => { if (e.target.id === 'textModal') closeTextModal(); });
+
+function placeText(p, pt) {
+  openTextModal('טקסט חדש', '', 'הוספה', text => {
+    const s = { t: 'text', id: uid(), text, x: pt.x, y: pt.y, size: settings.textSize, c: settings.penColor };
+    let b = textBox(s);
+    if (hasHebrew(text)) { s.x = pt.x - (b[2] - b[0]); }     // Hebrew grows to the left from where you tapped
+    s.y = pt.y - s.size * 0.6;
+    s.x = clamp(s.x, 10, W - 20); s.y = clamp(s.y, 10, H - 20);
+    s.b = textBox(s);
+    lastPage = p; pushUndo(p);
+    p.strokes.push(s);
+    renderPage(p); scheduleSave(p);
+  });
+}
+function editText(p, item) {
+  openTextModal('עריכת טקסט', item.text, 'שמירה', text => {
+    lastPage = p; pushUndo(p);
+    const c = cloneItem(item);
+    c.text = text; c.b = textBox(c);
+    p.strokes[p.strokes.indexOf(item)] = c;
+    renderPage(p); scheduleSave(p); showSelection();
+  });
+}
+
+/* ================= Pinch & scroll ================= */
+function touchPair() { const v = [...touches.values()]; return [v[0], v[1]]; }
+function startPinch() {
+  const [a, b] = touchPair();
+  const r = scroller.getBoundingClientRect();
+  pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom, t: performance.now(), moved: false,
+            lx: (a.x + b.x) / 2 - r.left, ly: (a.y + b.y) / 2 - r.top };
+}
+function updatePinch() {
+  const [a, b] = touchPair();
+  const r = scroller.getBoundingClientRect();
+  const d = Math.hypot(a.x - b.x, a.y - b.y);
+  const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+  if (Math.abs(d - pinch.d) > 14 || Math.hypot(cx - pinch.lx, cy - pinch.ly) > 10) pinch.moved = true;
+  if (!pinch.moved) return;
+  const nz = clamp(pinch.zoom * d / pinch.d, 0.5, 3);
+  const k = nz / zoom;
+  const contentX = scroller.scrollLeft + pinch.lx, contentY = scroller.scrollTop + pinch.ly;
+  zoom = nz;
+  applySizes();
+  scroller.scrollLeft = contentX * k - cx;
+  scroller.scrollTop = contentY * k - cy;
+  pinch.lx = cx; pinch.ly = cy;
+}
+function endPinch() {
+  const quickTap = !pinch.moved && performance.now() - pinch.t < 300;
+  const zoomed = pinch.moved;
+  pinch = null;
+  if (quickTap) { undo(); toast('בוטל'); }
+  if (zoomed) rerenderVisible();
+  lastMove = touches.size ? { t: performance.now(), vx: 0, vy: 0 } : null;
+}
+function cancelInertia() { if (inertia) { cancelAnimationFrame(inertia); inertia = null; } }
+function startInertia(vx, vy) {
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(32, now - last); last = now;
+    scroller.scrollLeft -= vx * dt; scroller.scrollTop -= vy * dt;
+    const f = Math.pow(0.995, dt); vx *= f; vy *= f;
+    inertia = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(step) : null;
+  };
+  inertia = requestAnimationFrame(step);
+}
+
+/* ================= Pointer events ================= */
+scroller.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  cancelInertia();
+  const isTouch = e.pointerType === 'touch';
+  const fingerDraws = isTouch && !settings.pencilOnly;
+  const tool = settings.tool;
+
+  if (tool === 'select' && !drawing && !drag && touches.size === 0) {
+    if (trySelectDown(e, !isTouch || fingerDraws)) { e.preventDefault(); return; }
+    if (!isTouch) return;
+  }
+  if (tool === 'text' && !isTouch) {
+    const pg = pageFromEvent(e);
+    if (pg) { const pt = toPage(e, pg); setTimeout(() => placeText(pg, pt), 0); }
+    e.preventDefault();
+    return;
+  }
+
+  if (isTouch) {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { scroller.setPointerCapture(e.pointerId); } catch (err) {}
+    if (drag) return;
+    if (drawing && drawing.touch) abortStroke();       // second finger while finger-drawing → navigate instead
+    if (drawing) return;                                // pencil is drawing → ignore palm
+    if (touches.size === 2) { tapCandidate = null; startPinch(); return; }
+    if (touches.size === 1 && tool === 'text') tapCandidate = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    if (touches.size === 1 && fingerDraws && (tool === 'pen' || tool === 'hl' || tool === 'eraser')) {
+      const pg = pageFromEvent(e);
+      if (pg) { startStroke(e, pg, true); return; }
+    }
+    lastMove = { t: performance.now(), vx: 0, vy: 0 };
+    return;
+  }
+
+  // Apple Pencil or mouse
+  if (tool === 'select') return;
+  const pg = pageFromEvent(e);
+  if (!pg) return;
+  if (drawing) abortStroke();
+  pinch = null;
+  try { scroller.setPointerCapture(e.pointerId); } catch (err) {}
+  startStroke(e, pg, false);
+  e.preventDefault();
+});
+
+scroller.addEventListener('pointermove', e => {
+  if (drag && e.pointerId === drag.id) { moveDrag(e); return; }
+  if (drawing && e.pointerId === drawing.id) {
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (evs.length ? evs : [e]).forEach(moveStroke);
+    return;
+  }
+  if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
+    const t = touches.get(e.pointerId);
+    const dx = e.clientX - t.x, dy = e.clientY - t.y;
+    t.x = e.clientX; t.y = e.clientY;
+    if (tapCandidate && tapCandidate.id === e.pointerId && Math.hypot(e.clientX - tapCandidate.x, e.clientY - tapCandidate.y) > 10) tapCandidate = null;
+    if (drawing || drag) return;
+    if (pinch) { if (touches.size >= 2) updatePinch(); return; }
+    if (touches.size === 1 && lastMove) {
+      scroller.scrollLeft -= dx; scroller.scrollTop -= dy;
+      const now = performance.now(), dt = Math.max(1, now - lastMove.t);
+      lastMove.vx = 0.7 * (dx / dt) + 0.3 * lastMove.vx;
+      lastMove.vy = 0.7 * (dy / dt) + 0.3 * lastMove.vy;
+      lastMove.t = now;
+    }
+  }
+});
+
+function endPointer(e) {
+  if (drag && e.pointerId === drag.id) { endDrag(); return; }
+  if (drawing && e.pointerId === drawing.id) {
+    if (e.type === 'pointercancel' && drawing.touch) abortStroke(); else finishStroke();
+  }
+  if (touches.has(e.pointerId)) {
+    touches.delete(e.pointerId);
+    if (tapCandidate && tapCandidate.id === e.pointerId) {
+      const tc = tapCandidate; tapCandidate = null;
+      if (e.type === 'pointerup' && performance.now() - tc.t < 350 && !pinch) {
+        const el = document.elementFromPoint(tc.x, tc.y);
+        const pageEl = el && el.closest && el.closest('.page');
+        if (pageEl) { const pg = pageEl._page, pt = toPage({ clientX: tc.x, clientY: tc.y, pointerType: 'touch' }, pg); setTimeout(() => placeText(pg, pt), 0); }
+        return;
+      }
+    }
+    if (pinch) { if (touches.size < 2) endPinch(); }
+    else if (touches.size === 0 && lastMove && performance.now() - lastMove.t < 60) {
+      startInertia(lastMove.vx, lastMove.vy);
+      lastMove = null;
+    }
+  }
+}
+scroller.addEventListener('pointerup', endPointer);
+scroller.addEventListener('pointercancel', endPointer);
+scroller.addEventListener('contextmenu', e => e.preventDefault());
+
+let resizeT;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => { if (current) { applySizes(); rerenderVisible(); updateIndicator(); } }, 150);
+});
+
+/* ================= Network helpers ================= */
+function fetchT(url, ms = 9000, opts = {}) {
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const t = setTimeout(() => ctl && ctl.abort(), ms);
+  return fetch(url, Object.assign({}, opts, ctl ? { signal: ctl.signal } : {})).finally(() => clearTimeout(t));
+}
+// JSONP: works even when a site does not allow normal cross-site requests
+function jsonp(url, ms = 9000) {
+  return new Promise((res, rej) => {
+    const cb = 'jp_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const done = () => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); };
+    const t = setTimeout(() => { done(); rej(new Error('timeout')); }, ms);
+    window[cb] = data => { done(); res(data); };
+    s.onerror = () => { done(); rej(new Error('blocked')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+
+/* ================= Image search ================= */
+async function toEnglish(q) {
+  if (!hasHebrew(q)) return q;
+  try {
+    const d = await fetchT(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=he|en`, 5000).then(r => r.json());
+    const t = d && d.responseData && d.responseData.translatedText;
+    return t && !hasHebrew(t) ? t : q;
+  } catch (e) { return q; }
+}
+function wikiImages(lang, term) {
+  const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=0&gsrlimit=30` +
+              `&gsrsearch=${encodeURIComponent(term)}&prop=pageimages&piprop=thumbnail&pithumbsize=700`;
+  return jsonp(url).then(d => d && d.query && d.query.pages
+    ? Object.values(d.query.pages).sort((a, b) => a.index - b.index)
+        .filter(p => p.thumbnail && !/\.svg/i.test(p.thumbnail.source))
+        .map(p => ({ thumb: p.thumbnail.source, urls: [p.thumbnail.source], title: p.title }))
+    : []);
+}
+function openverseImages(term) {
+  return fetchT(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(term)}&page_size=24&mature=false`)
+    .then(r => { if (!r.ok) throw new Error('openverse ' + r.status); return r.json(); })
+    .then(d => (d.results || []).filter(x => x.thumbnail).map(x => ({ thumb: x.thumbnail, urls: [x.thumbnail, x.url], title: x.title })));
+}
+
+let searchToken = 0;
+async function searchImages(q) {
+  const token = ++searchToken;
+  $('imgTitle').textContent = `תמונות: ${q}`;
+  $('imgStatus').textContent = 'מחפש…';
+  $('imgResults').innerHTML = '';
+  $('imgModal').classList.remove('hidden');
+
+  const en = await toEnglish(q);
+  const errors = [];
+  const safe = (promise, name) => promise.catch(err => { errors.push(name + ': ' + (err && err.message || 'שגיאה')); return []; });
+  const jobs = [safe(wikiImages('en', en), 'ויקיפדיה'), safe(openverseImages(en), 'Openverse')];
+  if (hasHebrew(q)) jobs.unshift(safe(wikiImages('he', q), 'ויקיפדיה עברית'));
+  const groups = await Promise.all(jobs);
+  if (token !== searchToken) return;
+
+  const seen = new Set(), list = [];
+  const max = Math.max(0, ...groups.map(g => g.length));
+  for (let i = 0; i < max; i++) for (const g of groups) {
+    const x = g[i];
+    if (x && !seen.has(x.thumb)) { seen.add(x.thumb); list.push(x); }
+  }
+  if (!list.length) {
+    $('imgStatus').textContent = errors.length === jobs.length
+      ? `החיפוש נכשל — ${errors.join(' · ')}`
+      : 'לא נמצאו תמונות. נסה מילה אחרת.';
+    return;
+  }
+  $('imgStatus').textContent = (en !== q ? `חיפשתי גם "${en}" · ` : '') + `${list.length} תמונות`;
+  list.forEach(x => {
+    const b = document.createElement('button');
+    const im = document.createElement('img');
+    im.loading = 'lazy'; im.src = x.thumb; im.alt = x.title || '';
+    im.referrerPolicy = 'no-referrer';
+    im.onerror = () => b.remove();
+    b.appendChild(im);
+    b.onclick = () => insertFromUrls(x.urls);
+    $('imgResults').appendChild(b);
+  });
+}
+
+/* --- turning an image into something we can save inside the notebook --- */
+function loadImg(url, cors) {
+  return new Promise((ok, no) => {
+    const i = new Image();
+    if (cors) i.crossOrigin = 'anonymous';
+    i.referrerPolicy = 'no-referrer';
+    const t = setTimeout(() => no(new Error('timeout')), 12000);
+    i.onload = () => { clearTimeout(t); ok(i); };
+    i.onerror = () => { clearTimeout(t); no(new Error('load')); };
+    i.src = url;
+  });
+}
+function imgToData(im, png) {
+  const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  const x = c.getContext('2d');
+  if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+  x.drawImage(im, 0, 0, c.width, c.height);
+  return { src: c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.85), w: c.width, h: c.height };   // throws if the image is "tainted"
+}
+async function imageFromUrl(url) {
+  try {                                              // 1) download it (best: works offline later)
+    const res = await fetchT(url, 12000);
+    if (!res.ok) throw new Error('http');
+    const blob = await res.blob();
+    const obj = URL.createObjectURL(blob);
+    try { return imgToData(await loadImg(obj, false), blob.type === 'image/png'); }
+    finally { URL.revokeObjectURL(obj); }
+  } catch (e) {}
+  try { return imgToData(await loadImg(url, true), /\.png/i.test(url)); } catch (e) {}   // 2) load with CORS
+  const im = await loadImg(url, false);              // 3) keep a link to it (needs internet to show)
+  return { src: url, w: im.naturalWidth, h: im.naturalHeight, remote: true };
+}
+async function insertFromUrls(urls) {
+  $('imgStatus').textContent = 'מוסיף לעמוד…';
+  let img = null;
+  for (const u of urls) { if (!u) continue; try { img = await imageFromUrl(u); break; } catch (e) {} }
+  if (!img) { $('imgStatus').textContent = 'את התמונה הזו לא הצלחתי לטעון, נסה אחרת.'; return; }
+  $('imgModal').classList.add('hidden');
+  placeImage(img);
+  if (img.remote) toast('התמונה נוספה, אבל תוצג רק כשיש אינטרנט', 3500);
+}
+function placeImage(img) {
+  const p = pages[currentPageIndex()];
+  const sr = scroller.getBoundingClientRect(), pr = p.el.getBoundingClientRect();
+  const cx = (sr.left + sr.width / 2 - pr.left) * W / pr.width;
+  const cy = (sr.top + sr.height / 2 - pr.top) * H / pr.height;
+  let iw = W * 0.5, ih = iw * img.h / img.w;
+  if (ih > H * 0.5) { ih = H * 0.5; iw = ih * img.w / img.h; }
+  const x = clamp(cx - iw / 2, 20, W - iw - 20), y = clamp(cy - ih / 2, 20, H - ih - 20);
+  const item = { t: 'img', id: uid(), src: img.src, x, y, w: iw, h: ih };
+  item.b = bbox(item);
+  lastPage = p; pushUndo(p);
+  p.strokes.push(item);
+  settings.tool = 'select'; saveSettings(); updateToolbar();
+  renderPage(p); scheduleSave(p);
+  sel = { p, ids: new Set([item.id]) }; showSelection();
+  toast('גרור להזזה · העיגול בפינה משנה גודל');
+}
+$('imgForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('imgQuery').value.trim();
+  if (!q) return;
+  $('imgQuery').blur();
+  searchImages(q);
+});
+$('imgClose').onclick = () => $('imgModal').classList.add('hidden');
+$('imgModal').addEventListener('pointerdown', e => { if (e.target.id === 'imgModal') $('imgModal').classList.add('hidden'); });
+
+/* --- photo from the iPad (gallery / camera / files) --- */
+$('photoBtn').onclick = () => $('photoFile').click();
+$('cameraBtn').onclick = () => $('cameraFile').click();   // opens the camera straight away
+$('photoFile').onchange = $('cameraFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const obj = URL.createObjectURL(f);
+  try { placeImage(imgToData(await loadImg(obj, false), f.type === 'image/png')); }
+  catch (err) { toast('לא הצלחתי לפתוח את התמונה'); }
+  finally { URL.revokeObjectURL(obj); }
+};
+
+/* ================= AI answers ================= */
+const AI_PROVIDERS = {
+  groq:   { label: 'Groq (חינם)', model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+            help: 'מפתח חינמי: console.groq.com/keys ← Create API Key' },
+  gemini: { label: 'Gemini', model: 'gemini-flash-latest',
+            help: 'מפתח חינמי: aistudio.google.com/apikey ← Create API key' },
+  claude: { label: 'Claude', model: 'claude-sonnet-5-5',
+            help: 'מפתח: console.anthropic.com ← API Keys (בתשלום לפי שימוש)' }
+};
+settings.ai = Object.assign({ provider: 'groq', key: '', model: '' }, settings.ai || {});
+if (!settings.ai.keys) settings.ai.keys = {};   // one saved key per provider
+let aiDraft = null, aiAfterSave = null;
+function openAISettings(after) {
+  aiAfterSave = after || null;
+  aiDraft = Object.assign({}, settings.ai, { keys: Object.assign({}, settings.ai.keys) });
+  if (aiDraft.key && !aiDraft.keys[aiDraft.provider]) aiDraft.keys[aiDraft.provider] = aiDraft.key;
+  renderAIProvider();
+  $('aiModal').classList.remove('hidden');
+}
+function renderAIProvider() {
+  const box = $('aiProvider'); box.innerHTML = '';
+  Object.entries(AI_PROVIDERS).forEach(([k, v]) => {
+    const b = document.createElement('button');
+    b.textContent = v.label;
+    b.className = k === aiDraft.provider ? 'active' : '';
+    b.onclick = () => { aiDraft.keys[aiDraft.provider] = $('aiKey').value.trim(); aiDraft.provider = k; aiDraft.model = ''; renderAIProvider(); };
+    box.appendChild(b);
+  });
+  const pv = AI_PROVIDERS[aiDraft.provider];
+  $('aiHelp').textContent = pv.help;
+  $('aiKey').value = aiDraft.keys[aiDraft.provider] || '';
+  $('aiModel').value = aiDraft.model || pv.model;
+}
+$('aiCancel').onclick = () => { $('aiModal').classList.add('hidden'); aiAfterSave = null; };
+$('aiSave').onclick = () => {
+  const pv = AI_PROVIDERS[aiDraft.provider];
+  const model = $('aiModel').value.trim();
+  const key = $('aiKey').value.trim();
+  aiDraft.keys[aiDraft.provider] = key;
+  settings.ai = { provider: aiDraft.provider, key, model: model === pv.model ? '' : model, keys: aiDraft.keys };
+  saveSettings();
+  $('aiModal').classList.add('hidden');
+  const fn = aiAfterSave; aiAfterSave = null;
+  if (fn && settings.ai.key) fn();
+};
+
+// Step 1: read the question. Step 2: the app decides if it is a calculation, then asks for the right kind of answer.
+const AI_READ = 'Transcribe exactly the text written in this image (it may be handwritten, often Hebrew). ' +
+  'Output only the transcription, nothing else. Do not answer it.';
+const AI_MATH = q => 'Solve this exercise from a student notebook' + (q ? ` (it reads: "${q}")` : '') + '. ' +
+  'Write only the solution steps (equations and numbers), one step per line, and the final result on the last line. ' +
+  'No words, no introduction. Plain text only: no Markdown, no LaTeX (use x^2, √, ×, ÷, π).';
+const AI_TEXT = q => 'This is a question from a student notebook' + (q ? `: "${q}"` : ' (see the image)') + '.\n' +
+  'It is NOT a math exercise. Answer the question itself directly in 1-3 short sentences, ' +
+  'in the same language as the question (Hebrew question → answer in Hebrew). ' +
+  'Do not write equations or calculations, do not explain what the question asks, do not refuse. Plain text only, no Markdown.';
+const AI_PROMPT = AI_MATH('');
+function looksLikeMath(q) {
+  const expr = /[0-9a-zA-Z)\]]\s*[=+\-×÷*/^<>]\s*[0-9a-zA-Z(√]|√|[0-9]\s*[²³%]|\d\s*[a-z]\b/.test(q);  // 2+2, x=5, 3x, √9
+  const words = /(חשב|פתור|פתרו|חשבו|כמה זה|שטח|היקף|נפח|משוואה|אחוז|ממוצע|מהירות|תאוצה|כוח|מסה|הסתברות|שבר|זווית|מעלות|ס"מ|מטר|קמ"ש|\bsolve\b|\bcalculate\b|\bcompute\b)/i.test(q);
+  const digits = (q.match(/[0-9]/g) || []).length;
+  return expr || (words && digits > 0);
+}
+
+async function cropRegion(p, region) {
+  const scale = 2, pad = 16;
+  const full = await renderPageImage(p, scale);
+  const x0 = Math.max(0, region[0] - pad), y0 = Math.max(0, region[1] - pad);
+  const x1 = Math.min(W, region[2] + pad), y1 = Math.min(H, region[3] + pad);
+  let cw = (x1 - x0) * scale, ch = (y1 - y0) * scale;
+  const k = Math.min(1, 1600 / Math.max(cw, ch));
+  const c = document.createElement('canvas');
+  c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+  c.getContext('2d').drawImage(full, x0 * scale, y0 * scale, cw, ch, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.9).split(',')[1];     // throws if a linked (online-only) image is inside
+}
+
+// images: array of base64 JPEGs. Returns the model's text.
+async function askAI(images, prompt, maxTokens) {
+  const ai = settings.ai, pv = AI_PROVIDERS[ai.provider], model = ai.model || pv.model;
+  prompt = prompt || AI_PROMPT; maxTokens = maxTokens || 1200;
+  if (ai.provider === 'groq') {
+    if (ai.model && !GROQ_VISION.test(ai.model)) { settings.ai.model = ''; saveSettings(); return askAI(images, prompt, maxTokens); }
+    try { return await groqCall(model, images, prompt, maxTokens, ai.key); }
+    catch (e) {
+      if (/invalid api key|401|unauthorized/i.test(e.message)) throw e;
+      // the model is gone or can't see images → try the other models this key has, one by one
+      const all = await groqModels(ai.key).catch(() => []);
+      const candidates = all.filter(id => id !== model && GROQ_VISION.test(id));
+      toast('✨ מחפש מודל שעובד…', 30000);
+      for (const m of candidates) {
+        try {
+          const out = await groqCall(m, images, prompt, maxTokens, ai.key);
+          settings.ai.model = m; saveSettings();
+          toast('עברתי אוטומטית למודל ' + m, 3000);
+          return out;
+        } catch (e2) { if (/invalid api key|401|rate limit|429/i.test(e2.message)) throw e2; }
+      }
+      throw new Error(all.length
+        ? 'ל-Groq אין כרגע מודל שיודע לקרוא תמונות. עבור ל-Gemini בהגדרות תשובות AI. (מודלים זמינים: ' + all.slice(0, 10).join(', ') + ')'
+        : e.message);
+    }
+  }
+  if (ai.provider === 'claude') {
+    const res = await fetchT('https://api.anthropic.com/v1/messages', 90000, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': ai.key, 'anthropic-version': '2023-06-01',
+                 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'user', content: [
+        ...images.map(b => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b } })),
+        { type: 'text', text: prompt } ] }] })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('Claude ' + res.status));
+    return (data.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
+  }
+  try {
+    return await geminiCall(model, images, prompt, maxTokens, ai.key);
+  } catch (e) {
+    // Google retires old models. Find a working one by itself and remember it.
+    if (!/no longer available|not found|not supported|deprecated|retired|404/i.test(e.message)) throw e;
+    const suggested = (e.message.match(/models\/([\w.\-]+)/g) || []).map(x => x.replace('models/', '').replace(/[.\-]+$/, ''))
+      .filter(n => n !== model);
+    const candidates = [...new Set([...suggested, await pickGeminiModel(ai.key).catch(() => null)].filter(Boolean))];
+    for (const m of candidates) {
+      try {
+        const out = await geminiCall(m, images, prompt, maxTokens, ai.key);
+        settings.ai.model = m; saveSettings();
+        toast('עברתי אוטומטית למודל ' + m, 3000);
+        return out;
+      } catch (e2) { if (!/no longer available|not found|not supported|deprecated|retired|404/i.test(e2.message)) throw e2; }
+    }
+    throw e;
+  }
+}
+async function groqCall(model, images, prompt, maxTokens, key) {
+  const res = await fetchT('https://api.groq.com/openai/v1/chat/completions', 90000, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + key },
+    body: JSON.stringify({ model, max_tokens: maxTokens, temperature: 0.2, messages: [{ role: 'user', content: [
+      { type: 'text', text: prompt },
+      ...images.map(b => ({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b } })) ] }] })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.error && data.error.message) || ('Groq ' + res.status));
+  return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+}
+// Groq retires models often — list what this key can use
+async function groqModels(key) {
+  const d = await fetchT('https://api.groq.com/openai/v1/models', 15000, { headers: { 'authorization': 'Bearer ' + key } }).then(r => r.json());
+  return (d.data || []).filter(m => m.active !== false).map(m => m.id)
+    .filter(id => !/whisper|tts|playai|guard|prompt-guard|orpheus|distil|embed/i.test(id));
+}
+const GROQ_VISION = /vision|vl\b|-vl|scout|maverick|llama-4|pixtral|gemma-?3|qwen.*vl|multimodal|omni/i;
+// models that can probably see images first, then the biggest general ones
+function rankGroqModels(ids) {
+  const score = id => (/vision|vl\b|-vl|scout|maverick|llama-4|pixtral|gemma-?3|qwen.*vl|kimi|multimodal|omni/i.test(id) ? 100 : 0)
+    + (/maverick/i.test(id) ? 5 : 0) + (/70b|120b|large|235b|405b/i.test(id) ? 3 : 0) + (/instant|8b|mini|small|1b|3b/i.test(id) ? -3 : 0);
+  return ids.slice().sort((a, b) => score(b) - score(a));
+}
+async function geminiCall(model, images, prompt, maxTokens, key) {
+  const res = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, 90000, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [ { text: prompt },
+      ...images.map(b => ({ inline_data: { mime_type: 'image/jpeg', data: b } })) ] }] })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.error && data.error.message) || ('Gemini ' + res.status));
+  const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+  return parts.map(x => x.text || '').join('\n');
+}
+// asks Google which models this key can use and picks the newest "flash" one
+async function pickGeminiModel(key) {
+  const d = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`, 15000).then(r => r.json());
+  const names = (d.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace('models/', ''))
+    .filter(n => /^gemini-/.test(n) && !/(tts|image|embed|audio|live|robotics|computer|learnlm|exp)/i.test(n));
+  const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const score = n => (/flash/.test(n) && !/lite/.test(n) ? 2 : /lite/.test(n) ? 0 : 1) * 1000 + ver(n) * 10 + (/preview/.test(n) ? 0 : 1);
+  names.sort((a, b) => score(b) - score(a));
+  return names[0] || null;
+}
+function cleanAnswer(t) {
+  return t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[*-]\s+/gm, '• ').replace(/\$/g, '')
+          .replace(/\n{3,}/g, '\n\n').trim();
+}
+function wrapText(text, size, maxW) {
+  mctx.font = textFont({ size });
+  return text.split('\n').map(par => {
+    const words = par.split(' '), lines = [];
+    let cur = '';
+    for (const w of words) {
+      const t = cur ? cur + ' ' + w : w;
+      if (mctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+    }
+    lines.push(cur);
+    return lines.join('\n');
+  }).join('\n');
+}
+let aiBusy = false;
+async function answerSelection() {
+  if (!sel || aiBusy) return;
+  if (!settings.ai.key) { openAISettings(answerSelection); return; }
+  const p = sel.p, region = selBox();
+  if (!region) return;
+  aiBusy = true;
+  toast('✨ חושב על התשובה…', 60000);
+  try {
+    const b64 = await cropRegion(p, region);
+    const q = cleanAnswer((await askAI([b64], AI_READ, 400)) || '').replace(/\s+/g, ' ').slice(0, 400);
+    if (q.replace(/[^\p{L}\p{N}]/gu, '').length < 2) throw new Error('לא הצלחתי לקרוא את השאלה. נסה לכתוב ברור יותר או להקיף שוב.');
+    const math = looksLikeMath(q);
+    let text = cleanAnswer((await askAI([b64], math ? AI_MATH(q) : AI_TEXT(q))) || '');
+    if (!text || /^(i (can'?t|cannot|am unable)|sorry|לא (ניתן|אוכל|יכול))/i.test(text))
+      text = cleanAnswer((await askAI([b64], AI_TEXT(q))) || '');
+    if (!text) throw new Error('לא התקבלה תשובה');
+    const size = 28, maxW = W - 100;
+    const s = { t: 'text', id: uid(), text: wrapText(text, size, maxW), x: 50, y: region[3] + 18, size, c: '#1f4fd1' };
+    let b = textBox(s);
+    const w = b[2] - b[0], h = b[3] - b[1];
+    s.x = hasHebrew(text) ? Math.max(20, Math.min(region[2], W - 40) - w) : Math.max(20, Math.min(region[0], W - 40 - w));
+    s.y = clamp(s.y, 10, Math.max(10, H - h - 10));
+    s.b = textBox(s);
+    lastPage = p; pushUndo(p);
+    p.strokes.push(s);
+    renderPage(p); scheduleSave(p);
+    sel = { p, ids: new Set([s.id]) }; showSelection();
+    toast(`קראתי: "${q.slice(0, 80)}" ✓`, 4000);
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (/api key|API_KEY|invalid x-api-key|401|403|PERMISSION/i.test(m)) { toast('המפתח לא תקין, בדוק אותו בהגדרות', 4000); openAISettings(); }
+    else if (/tainted|insecure|SecurityError/i.test(m)) toast('יש באזור תמונה מקושרת שאי אפשר לשלוח. נסה בלי התמונה.', 4000);
+    else toast('לא הצלחתי לקבל תשובה: ' + m.slice(0, 300), 7000);
+  } finally { aiBusy = false; }
+}
+
+/* ================= Study: flashcards & quiz ================= */
+const STUDY_PROMPT = n =>
+  `These images are pages from a student's notebook (handwriting, typed text, pictures). Create ${n} study flashcards ` +
+  'that cover the most important facts, definitions, formulas and ideas on these pages. ' +
+  'Write the cards in the same language as the notes (Hebrew notes → Hebrew cards). Keep questions short and answers short (max ~15 words). ' +
+  'For every card also give 4 multiple-choice options: the correct answer plus 3 believable wrong answers, in random order. ' +
+  'Plain text only, no Markdown, no LaTeX. ' +
+  'Return ONLY a JSON array and nothing else, like: [{"q":"question","a":"answer","options":["...","...","...","..."],"correct":2}] ' +
+  'where "correct" is the index (0-3) of the right option.';
+
+let study = null;   // { view, deck, i, flipped, answers, pickPages, count }
+const sheet = () => $('studySheet');
+function openStudy() {
+  if (!current) return;
+  if (!current.decks) current.decks = [];
+  study = { view: 'home', pick: new Set([currentPageIndex()]), count: 10 };
+  $('studyModal').classList.remove('hidden');
+  renderStudy();
+}
+function closeStudy() { $('studyModal').classList.add('hidden'); study = null; }
+$('studyBtn').onclick = openStudy;
+$('studyModal').addEventListener('pointerdown', e => { if (e.target.id === 'studyModal') closeStudy(); });
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function headerRow(title, onBack) {
+  const r = el('div', 'row'); r.style.marginTop = '0';
+  const h = el('h2', 'grow', title);
+  const b = el('button', 'btn', onBack ? 'חזרה' : 'סגירה');
+  b.onclick = onBack || closeStudy;
+  r.append(h, b);
+  return r;
+}
+function renderStudy() {
+  const sh = sheet(); sh.innerHTML = '';
+  if (!study) return;
+  if (study.view === 'home') renderStudyHome(sh);
+  else if (study.view === 'cards') renderCards(sh);
+  else if (study.view === 'quiz') renderQuiz(sh);
+  else if (study.view === 'result') renderResult(sh);
+}
+
+function renderStudyHome(sh) {
+  sh.append(headerRow('כרטיסיות ובוחן'));
+  // saved decks
+  if (current.decks.length) {
+    sh.append(el('label', null, 'החפיסות שלך'));
+    [...current.decks].reverse().forEach(d => {
+      const row = el('div', 'deck');
+      row.append(el('div', 'dname', `${d.name} · ${d.cards.length} כרטיסיות`));
+      const c = el('button', null, 'כרטיסיות'); c.onclick = () => startCards(d);
+      const q = el('button', null, 'בוחן'); q.onclick = () => startQuiz(d);
+      const x = el('button', 'x', '✕'); x.onclick = async () => {
+        if (!confirm(`למחוק את "${d.name}"?`)) return;
+        current.decks = current.decks.filter(k => k !== d); await DB.put('notebooks', current); renderStudy();
+      };
+      row.append(c, q, x);
+      sh.append(row);
+    });
+  }
+  // create new
+  sh.append(el('label', null, 'חפיסה חדשה — מאילו עמודים?'));
+  const chips = el('div', 'page-chips');
+  pages.forEach((p, i) => {
+    const b = el('button', study.pick.has(i) ? 'on' : '', String(i + 1));
+    b.onclick = () => { study.pick.has(i) ? study.pick.delete(i) : study.pick.add(i); renderStudy(); };
+    chips.append(b);
+  });
+  const quick = el('div', 'chips');
+  const all = el('button', null, 'כל המחברת'); all.onclick = () => { study.pick = new Set(pages.map((_, i) => i)); renderStudy(); };
+  const cur = el('button', null, 'רק העמוד הנוכחי'); cur.onclick = () => { study.pick = new Set([currentPageIndex()]); renderStudy(); };
+  quick.append(cur, all);
+  sh.append(chips, quick);
+  sh.append(el('label', null, 'כמה כרטיסיות?'));
+  const seg = el('div', 'seg');
+  [5, 10, 15, 20].forEach(n => {
+    const b = el('button', study.count === n ? 'active' : '', String(n));
+    b.onclick = () => { study.count = n; renderStudy(); };
+    seg.append(b);
+  });
+  sh.append(seg);
+  const go = el('button', 'btn primary', '✨ צור כרטיסיות');
+  go.style.marginTop = '12px';
+  go.onclick = createDeck;
+  sh.append(go);
+  sh.append(el('div', 'muted', 'הכרטיסיות נשמרות בתוך המחברת, אפשר לחזור אליהן ולעשות בוחן מתי שרוצים.'));
+}
+
+function parseCards(text) {
+  const m = text.match(/\[[\s\S]*\]/);
+  if (!m) throw new Error('התשובה לא הייתה בפורמט הנכון, נסה שוב');
+  const arr = JSON.parse(m[0]);
+  return arr.filter(c => c && c.q && c.a).map(c => {
+    let options = Array.isArray(c.options) ? c.options.map(String).slice(0, 4) : [];
+    let correct = Number.isInteger(c.correct) ? c.correct : options.indexOf(c.a);
+    if (correct < 0 || correct >= options.length) { options = [String(c.a), ...options.filter(o => o !== c.a)].slice(0, 4); correct = 0; }
+    return { q: String(c.q), a: String(c.a), options, correct };
+  });
+}
+async function createDeck() {
+  if (!settings.ai.key) { openAISettings(() => { $('studyModal').classList.remove('hidden'); createDeck(); }); $('studyModal').classList.add('hidden'); return; }
+  let idx = [...study.pick].sort((a, b) => a - b).filter(i => pages[i] && pages[i].strokes.length);
+  if (!idx.length) { toast('העמודים שבחרת ריקים'); return; }
+  const maxPages = settings.ai.provider === 'groq' ? 5 : 10;
+  if (idx.length > maxPages) { toast(`אפשר עד ${maxPages} עמודים בפעם אחת, לקחתי את ${maxPages} הראשונים`, 3500); idx = idx.slice(0, maxPages); }
+  const sh = sheet(); sh.innerHTML = '';
+  sh.append(headerRow('יוצר כרטיסיות…'));
+  const st = el('div', 'muted', 'קורא את העמודים ומכין שאלות. זה יכול לקחת כחצי דקה.');
+  sh.append(st);
+  try {
+    const images = [];
+    for (const i of idx) {
+      const c = await renderPageImage(pages[i], 1);
+      images.push(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    }
+    const raw = await askAI(images, STUDY_PROMPT(study.count), 4000);
+    const cards = parseCards(raw);
+    if (!cards.length) throw new Error('לא נוצרו כרטיסיות');
+    const deck = { id: uid(), name: idx.length === 1 ? `עמוד ${idx[0] + 1}` : `עמודים ${idx.map(i => i + 1).join(', ')}`, created: Date.now(), cards };
+    current.decks.push(deck);
+    await DB.put('notebooks', current);
+    if (study) startCards(deck);
+  } catch (e) {
+    if (!study) return;
+    const m = String(e && e.message || e);
+    st.textContent = /tainted|insecure|SecurityError/i.test(m) ? 'יש בעמודים תמונה מקושרת שאי אפשר לשלוח.' : 'לא הצלחתי: ' + m.slice(0, 300);
+    const back = el('button', 'btn', 'חזרה'); back.onclick = () => { study.view = 'home'; renderStudy(); };
+    sh.append(back);
+  }
+}
+
+/* --- flashcards --- */
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startCards(deck) { study.view = 'cards'; study.deck = deck; study.order = deck.cards.slice(); study.i = 0; study.flipped = false; renderStudy(); }
+function renderCards(sh) {
+  const cards = study.order, c = cards[study.i];
+  sh.append(headerRow(study.deck.name, () => { study.view = 'home'; renderStudy(); }));
+  const prog = el('div', 'bar-prog'); const fill = el('div'); fill.style.width = ((study.i + 1) / cards.length * 100) + '%'; prog.append(fill);
+  sh.append(prog);
+  const card = el('div', 'flash' + (study.flipped ? ' flipped' : ''));
+  const inner = el('div', 'flash-inner');
+  const f = el('div', 'face front'); f.append(el('small', null, 'שאלה · לחץ כדי להפוך')); f.append(document.createTextNode(c.q));
+  const b = el('div', 'face back'); b.append(el('small', null, 'תשובה')); b.append(document.createTextNode(c.a));
+  inner.append(f, b); card.append(inner);
+  card.onclick = () => { study.flipped = !study.flipped; card.classList.toggle('flipped', study.flipped); };
+  sh.append(card);
+  const nav = el('div', 'nav');
+  const prev = el('button', 'btn', '→ הקודם'); prev.disabled = study.i === 0;
+  prev.onclick = () => { study.i--; study.flipped = false; renderStudy(); };
+  const next = el('button', 'btn primary', study.i === cards.length - 1 ? 'לבוחן ✓' : 'הבא ←');
+  next.onclick = () => { if (study.i === cards.length - 1) startQuiz(study.deck); else { study.i++; study.flipped = false; renderStudy(); } };
+  const cnt = el('div', 'count', `${study.i + 1} / ${cards.length}`);
+  const mix = el('button', 'btn', 'ערבוב'); mix.onclick = () => { study.order = shuffle(study.deck.cards); study.i = 0; study.flipped = false; renderStudy(); };
+  nav.append(prev, cnt, next);
+  sh.append(nav);
+  const nav2 = el('div', 'nav'); nav2.append(mix); sh.append(nav2);
+}
+
+/* --- quiz --- */
+function startQuiz(deck) { study.view = 'quiz'; study.deck = deck; study.order = shuffle(deck.cards); study.i = 0; study.answers = []; study.picked = null; renderStudy(); }
+function renderQuiz(sh) {
+  const cards = study.order, c = cards[study.i];
+  sh.append(headerRow('בוחן · ' + study.deck.name, () => { study.view = 'home'; renderStudy(); }));
+  const prog = el('div', 'bar-prog'); const fill = el('div'); fill.style.width = (study.i / cards.length * 100) + '%'; prog.append(fill);
+  sh.append(prog);
+  sh.append(el('div', 'muted', `שאלה ${study.i + 1} מתוך ${cards.length}`));
+  sh.append(el('div', 'q-text', c.q));
+  const opts = el('div', 'opts');
+  c.options.forEach((o, k) => {
+    const b = el('button', null, o);
+    if (study.picked != null) {
+      if (k === c.correct) b.classList.add('right');
+      else if (k === study.picked) b.classList.add('wrong');
+    }
+    b.onclick = () => {
+      if (study.picked != null) return;
+      study.picked = k;
+      study.answers.push({ card: c, picked: k, ok: k === c.correct });
+      renderStudy();
+    };
+    opts.append(b);
+  });
+  sh.append(opts);
+  if (study.picked != null) {
+    const ok = study.picked === c.correct;
+    sh.append(el('div', 'muted', ok ? '✓ נכון!' : `✗ התשובה הנכונה: ${c.options[c.correct]}`));
+    const next = el('button', 'btn primary', study.i === cards.length - 1 ? 'לתוצאות' : 'הבא ←');
+    next.onclick = () => {
+      if (study.i === cards.length - 1) { study.view = 'result'; }
+      else { study.i++; study.picked = null; }
+      renderStudy();
+    };
+    sh.append(next);
+  }
+}
+function renderResult(sh) {
+  const good = study.answers.filter(a => a.ok).length, total = study.answers.length;
+  sh.append(headerRow('תוצאות', () => { study.view = 'home'; renderStudy(); }));
+  sh.append(el('div', 'score', `${good} / ${total}`));
+  sh.append(el('div', 'muted', good === total ? 'מושלם! 🎉' : good / total >= 0.7 ? 'יפה מאוד!' : 'כדאי לעבור שוב על הכרטיסיות'));
+  const wrong = study.answers.filter(a => !a.ok);
+  if (wrong.length) {
+    sh.append(el('label', null, 'טעויות'));
+    wrong.forEach(w => {
+      const d = el('div', 'deck');
+      d.append(el('div', 'dname', `${w.card.q}\n← ${w.card.a}`));
+      d.querySelector('.dname').style.whiteSpace = 'pre-wrap';
+      sh.append(d);
+    });
+  }
+  const row = el('div', 'nav');
+  const again = el('button', 'btn primary', 'בוחן שוב'); again.onclick = () => startQuiz(study.deck);
+  const onlyWrong = el('button', 'btn', 'רק הטעויות');
+  onlyWrong.disabled = !wrong.length;
+  onlyWrong.onclick = () => { study.view = 'quiz'; study.order = shuffle(wrong.map(w => w.card)); study.i = 0; study.answers = []; study.picked = null; renderStudy(); };
+  const cards = el('button', 'btn', 'כרטיסיות'); cards.onclick = () => startCards(study.deck);
+  row.append(again, onlyWrong, cards);
+  sh.append(row);
+}
+
+/* ================= Export / print / backup ================= */
+async function shareOrDownload(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+async function renderPageImage(p, scale, type) {
+  await Promise.all(p.strokes.filter(s => s.t === 'img').map(imgReady));
+  const c = document.createElement('canvas');
+  c.width = W * scale; c.height = H * scale;
+  const ctx = c.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawTemplate(ctx, current, p.tpl);
+  if (p.pdf) { await pdfBitmap(p.pdf).catch(() => null); drawPdfPage(ctx, p); }
+  drawAll(ctx, p);
+  return c;
+}
+async function exportPage() {
+  const i = currentPageIndex();
+  const c = await renderPageImage(pages[i], 2);
+  try { c.toBlob(b => b ? shareOrDownload(b, `${current.name}-${i + 1}.png`) : toast('לא ניתן לייצא עמוד עם תמונה מקושרת'), 'image/png'); }
+  catch (e) { toast('לא ניתן לייצא עמוד עם תמונה מקושרת'); }
+}
+async function printNotebook() {
+  flushSaves();
+  toast('מכין את המחברת…');
+  const area = $('printArea');
+  area.innerHTML = '';
+  for (const p of pages) {
+    const c = await renderPageImage(p, 1.5);
+    const img = document.createElement('img');
+    try { img.src = c.toDataURL('image/jpeg', 0.9); } catch (e) { continue; }
+    area.appendChild(img);
+  }
+  await Promise.all([...area.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
+  toast('בחלון ההדפסה: שיתוף ← שמירה לקבצים כדי לקבל PDF', 4000);
+  setTimeout(() => { window.print(); setTimeout(() => { area.innerHTML = ''; }, 1500); }, 300);
+}
+async function exportBackup() {
+  flushSaves();
+  const data = { app: 'novi', v: 1, date: Date.now(), notebooks: await DB.all('notebooks'), pages: await DB.all('pages') };
+  if (data.notebooks.some(n => n.kind === 'book')) toast('שים לב: קבצי ה-PDF של הספרים לא נכנסים לגיבוי, רק מה שכתבת עליהם', 4500);
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  shareOrDownload(blob, `notebook-backup-${new Date().toISOString().slice(0, 10)}.json`);
+}
+async function importBackup(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.notebooks) || !Array.isArray(data.pages)) throw new Error('bad');
+    for (const p of data.pages) await DB.put('pages', p);
+    for (const n of data.notebooks) await DB.put('notebooks', n);
+    notebooks = await DB.all('notebooks');
+    renderLibrary();
+    toast(`שוחזרו ${data.notebooks.length} מחברות`);
+  } catch (e) { toast('קובץ גיבוי לא תקין'); }
+}
+$('backupBtn').onclick = exportBackup;
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
+
+/* ================= App icon & offline (Add to Home Screen) ================= */
+function makeIcon(size) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d'), s = size / 180;
+  const g = x.createLinearGradient(0, 0, size, size);
+  g.addColorStop(0, '#34566b'); g.addColorStop(1, '#1b2b38');
+  x.fillStyle = g; x.fillRect(0, 0, size, size);
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(50 * s, 38 * s, 88 * s, 112 * s);
+  x.fillStyle = '#fbf6ea'; x.fillRect(46 * s, 32 * s, 88 * s, 112 * s);
+  x.fillStyle = '#e76f51'; x.fillRect(46 * s, 32 * s, 14 * s, 112 * s);
+  x.strokeStyle = '#c9d6ea'; x.lineWidth = 2 * s;
+  for (let y = 62; y < 136; y += 14) { x.beginPath(); x.moveTo(68 * s, y * s); x.lineTo(126 * s, y * s); x.stroke(); }
+  x.strokeStyle = '#1f4fd1'; x.lineWidth = 5 * s; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(72 * s, 100 * s);
+  x.bezierCurveTo(82 * s, 74 * s, 92 * s, 120 * s, 102 * s, 92 * s);
+  x.bezierCurveTo(108 * s, 78 * s, 116 * s, 104 * s, 122 * s, 90 * s);
+  x.stroke();
+  return c.toDataURL('image/png');
+}
+function setupPWA() {
+  const big = new URL('icon-512.png', location.href).href;
+  try {
+    const manifest = { name: 'Novi', short_name: 'Novi', display: 'standalone', orientation: 'any',
+      background_color: '#f4f6fa', theme_color: '#f4f6fa', start_url: location.href.split('#')[0],
+      icons: [{ src: big, sizes: '512x512', type: 'image/png' }] };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    document.head.appendChild(link);
+  } catch (e) {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {   // a new version arrived → load it
+      if (!hadController || reloaded) return;
+      reloaded = true; flushSaves(); setTimeout(() => location.reload(), 300);
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+/* ================= Boot ================= */
+async function boot() {
+  setupPWA();
+  try { await DB.open(); }
+  catch (e) { document.body.innerHTML = '<p style="padding:40px">הדפדפן חוסם שמירה. נסה לפתוח שלא במצב פרטי.</p>'; return; }
+  notebooks = await DB.all('notebooks');
+  if (!notebooks.length) await createNotebook({ name: 'המחברת הראשונה שלי', cover: '#2a5f8f', template: 'lined', paper: 'white' });
+  renderLibrary();
+  updateToolbar();
+}
+boot();
+})();
+</script>
+</body>
+</html>

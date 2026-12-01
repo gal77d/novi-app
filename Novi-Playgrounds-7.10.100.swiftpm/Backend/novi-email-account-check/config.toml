@@ -1,3 +1,0 @@
-# Publishable keys are verified inside handler.mjs against Supabase Auth settings.
-[functions.novi-email-account-check]
-verify_jwt = false
