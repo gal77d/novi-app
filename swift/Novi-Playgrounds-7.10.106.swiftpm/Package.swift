@@ -4,14 +4,14 @@ import AppleProductTypes
 
 let package = Package(
     name: "Novi Apple Intelligence",
-    platforms: [.iOS("26.0")],
+    platforms: [.iOS("18.0")],
     products: [
         .iOSApplication(
             name: "Novi",
             targets: ["AppModule"],
             bundleIdentifier: "com.novi.playgroundsafe",
-            displayVersion: "7.10.100",
-            bundleVersion: "342",
+            displayVersion: "7.10.106",
+            bundleVersion: "348",
             appIcon: .placeholder(icon: .pencil),
             accentColor: .presetColor(.blue),
             supportedDeviceFamilies: [.pad],

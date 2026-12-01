@@ -1,5 +1,5 @@
 // Service worker: lets the notebook open even without internet.
-const CACHE = 'novi-web-v1';
+const CACHE = 'novi-web-v2';
 const FILES = ['./icon-180.png', './icon-512.png', './novi-mascot.png', './', './index.html', './lib/pdf.min.js', './lib/pdf.worker.min.js'];
 
 self.addEventListener('install', e => {

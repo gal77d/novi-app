@@ -1,5 +1,4 @@
 import Foundation
-import FoundationModels
 import CryptoKit
 
 /// `small` is Apple-first and falls back to Luna. `complex` uses Luna.

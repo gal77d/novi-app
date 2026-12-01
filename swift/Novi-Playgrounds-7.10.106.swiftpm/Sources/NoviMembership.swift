@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // These local choices preview presentation only. They never grant paid server entitlements.
 enum NoviPreviewPlan: String, CaseIterable, Identifiable {
@@ -118,7 +119,7 @@ struct NoviMembershipCard: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let scale = geometry.size.width / cardBounds.width
+            let scale: CGFloat = geometry.size.width / max(1, cardBounds.width)
             ZStack(alignment: .topLeading) {
                 if let image = NoviApprovedMembershipArtwork.image(for: plan.rawValue, replaceName: replaceName, replaceEmail: replaceEmail) {
                     Image(uiImage: image)
@@ -127,18 +128,18 @@ struct NoviMembershipCard: View {
                         .accessibilityHidden(true)
                     if replaceName {
                         Text(owner)
-                            .font(.system(size: 48 * scale, weight: .bold, design: .rounded))
+                            .font(.system(size: CGFloat(48) * scale, weight: .bold, design: .rounded))
                             .lineLimit(1).minimumScaleFactor(0.5)
-                            .frame(width: 375 * scale, height: 58 * scale, alignment: .leading)
-                            .position(x: (58 + 375 / 2) * scale, y: 214 * scale)
+                            .frame(width: CGFloat(375) * scale, height: CGFloat(58) * scale, alignment: .leading)
+                            .position(x: CGFloat(245.5) * scale, y: CGFloat(214) * scale)
                     }
                     if replaceEmail {
                         Text(ownerEmail.isEmpty ? "Your Novi account" : ownerEmail)
-                            .font(.system(size: 32 * scale))
+                            .font(.system(size: CGFloat(32) * scale))
                             .lineLimit(1).minimumScaleFactor(0.5)
-                            .frame(width: 375 * scale, height: 44 * scale, alignment: .leading)
-                            .position(x: (58 + 375 / 2) * scale,
-                                      y: (NoviApprovedMembershipArtwork.emailTop(for: plan.rawValue) + 22) * scale)
+                            .frame(width: CGFloat(375) * scale, height: CGFloat(44) * scale, alignment: .leading)
+                            .position(x: CGFloat(245.5) * scale,
+                                      y: (NoviApprovedMembershipArtwork.emailTop(for: plan.rawValue) + CGFloat(22)) * scale)
                     }
                 } else {
                     RoundedRectangle(cornerRadius: 20).fill(plan.background)

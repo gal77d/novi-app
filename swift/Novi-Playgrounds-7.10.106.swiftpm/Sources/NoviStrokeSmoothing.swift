@@ -21,10 +21,18 @@ enum NoviStrokeSmoothing {
             let dx = ((a.x + c.x) / 2 - b.x) * blend, dy = ((a.y + c.y) / 2 - b.y) * blend
             let scale = min(1, 0.7 / max(0.001, hypot(dx, dy)))
             let point = points[i]
-            result[i] = PKStrokePoint(location: CGPoint(x: b.x + dx * scale, y: b.y + dy * scale),
-                                      timeOffset: point.timeOffset, size: point.size, opacity: point.opacity,
-                                      force: point.force, azimuth: point.azimuth, altitude: point.altitude,
-                                      secondaryScale: point.secondaryScale, threshold: point.threshold)
+            let moved = CGPoint(x: b.x + dx * scale, y: b.y + dy * scale)
+            if #available(iOS 26.0, *) {
+                result[i] = PKStrokePoint(location: moved,
+                                          timeOffset: point.timeOffset, size: point.size, opacity: point.opacity,
+                                          force: point.force, azimuth: point.azimuth, altitude: point.altitude,
+                                          secondaryScale: point.secondaryScale, threshold: point.threshold)
+            } else {
+                result[i] = PKStrokePoint(location: moved,
+                                          timeOffset: point.timeOffset, size: point.size, opacity: point.opacity,
+                                          force: point.force, azimuth: point.azimuth, altitude: point.altitude,
+                                          secondaryScale: point.secondaryScale)
+            }
             changed = changed || abs(dx) + abs(dy) > 0.001
         }
         guard changed else { return nil }

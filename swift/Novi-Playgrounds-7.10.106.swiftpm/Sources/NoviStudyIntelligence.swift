@@ -1,6 +1,5 @@
 import SwiftUI
 import Foundation
-import FoundationModels
 
 // MARK: - Study Intelligence Models
 

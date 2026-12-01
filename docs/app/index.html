@@ -243,7 +243,7 @@
   <button id="mPageType"><span>סוג הדף הזה (חלק / שורות…)</span><span>▦</span></button>
   <button id="mSettings"><span>הגדרות מחברת</span><span>⚙︎</span></button>
   <button id="mExport"><span>ייצוא העמוד כתמונה</span><span>⤴︎</span></button>
-  <button id="mAI"><span>הגדרות תשובות AI</span><span>✨</span></button>
+  <button id="mAI"><span>חשבון Novi (AI)</span><span>✨</span></button>
   <button id="mPrint"><span>שמירת כל המחברת כ-PDF</span><span>⎙</span></button>
   <button id="mZoom"><span>איפוס זום</span><span>⤢</span></button>
   <hr>
@@ -301,16 +301,9 @@
 <!-- ===== AI settings ===== -->
 <div id="aiModal" class="modal hidden">
   <div class="sheet">
-    <h2>תשובות AI ✨</h2>
-    <div class="muted">מקיפים שאלה עם הלאסו ולוחצים "תשובה". בשביל זה צריך מפתח API (חד-פעמי). המפתח נשמר רק באייפד שלך.</div>
-    <label>ספק</label>
-    <div class="seg" id="aiProvider"></div>
-    <div class="muted" id="aiHelp"></div>
-    <label>מפתח API</label>
-    <input type="text" id="aiKey" placeholder="הדבק כאן את המפתח" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label>מודל</label>
-    <input type="text" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="row"><span class="grow"></span><button class="btn" id="aiCancel">ביטול</button><button class="btn primary" id="aiSave">שמירה</button></div>
+    <h2>חשבון Novi ✨</h2>
+    <div class="muted">תשובות AI וכרטיסיות עובדות דרך השרת של Novi, בלי מפתח API. מתחברים פעם אחת עם קוד שנשלח למייל.</div>
+    <div id="aiBody" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
 </div>
 
@@ -334,7 +327,7 @@
 (() => {
 'use strict';
 
-const VERSION = 'Novi web 1.0';
+const VERSION = 'Novi web 1.1';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -1796,50 +1789,102 @@ $('photoFile').onchange = $('cameraFile').onchange = async e => {
 };
 
 /* ================= AI answers ================= */
-const AI_PROVIDERS = {
-  groq:   { label: 'Groq (חינם)', model: 'meta-llama/llama-4-scout-17b-16e-instruct',
-            help: 'מפתח חינמי: console.groq.com/keys ← Create API Key' },
-  gemini: { label: 'Gemini', model: 'gemini-flash-latest',
-            help: 'מפתח חינמי: aistudio.google.com/apikey ← Create API key' },
-  claude: { label: 'Claude', model: 'claude-sonnet-5-5',
-            help: 'מפתח: console.anthropic.com ← API Keys (בתשלום לפי שימוש)' }
+/* Novi cloud: the server keeps the AI keys. The browser only holds the
+   user's own sign-in session. The publishable key below is public by design
+   (it only lets the app ask Supabase to send / check a sign-in code). */
+const NOVI = {
+  auth: 'https://mbgkvtcrpxbnmvqrwgqc.supabase.co',
+  key: 'sb_publishable_gvzBPct-qUG5359K4uxFUg_NbncMWON',
+  ai: 'https://novi-ai.inbarethan.workers.dev/v1/generate'
 };
-settings.ai = Object.assign({ provider: 'groq', key: '', model: '' }, settings.ai || {});
-if (!settings.ai.keys) settings.ai.keys = {};   // one saved key per provider
-let aiDraft = null, aiAfterSave = null;
+const SESSION_KEY = 'novi.session';
+delete settings.ai; try { saveSettings(); } catch (e) {}   // old API keys are not kept
+const noviAuth = {
+  get() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } },
+  set(v) { try { v ? localStorage.setItem(SESSION_KEY, JSON.stringify(v)) : localStorage.removeItem(SESSION_KEY); } catch (e) {} },
+  signedIn() { const v = this.get(); return !!(v && v.refresh); },
+  async call(path, body, token) {
+    const res = await fetchT(NOVI.auth + path, 20000, {
+      method: 'POST',
+      headers: Object.assign({ 'content-type': 'application/json', apikey: NOVI.key },
+                             token ? { authorization: 'Bearer ' + token } : {}),
+      body: JSON.stringify(body || {})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.msg || data.error_description || data.message || ('שגיאה ' + res.status));
+    return data;
+  },
+  save(d) {
+    if (!d.access_token || !d.refresh_token) throw new Error('ההתחברות לא הושלמה');
+    this.set({ access: d.access_token, refresh: d.refresh_token,
+               expires: Date.now() + (d.expires_in || 3600) * 1000,
+               email: (d.user && d.user.email) || (this.get() || {}).email || '' });
+  },
+  async sendCode(email) { await this.call('/auth/v1/otp', { email, create_user: true }); },
+  async verify(email, code) { this.save(await this.call('/auth/v1/verify', { email, token: code, type: 'email' })); },
+  async token() {
+    const v = this.get();
+    if (!v) return null;
+    if (Date.now() < v.expires - 60000) return v.access;
+    try { this.save(await this.call('/auth/v1/token?grant_type=refresh_token', { refresh_token: v.refresh })); }
+    catch (e) { this.set(null); return null; }
+    return this.get().access;
+  },
+  async signOut() {
+    const v = this.get();
+    if (v) this.call('/auth/v1/logout', {}, v.access).catch(() => {});
+    this.set(null);
+  }
+};
+let aiAfterSave = null, aiStep = { email: '', sent: false };
 function openAISettings(after) {
   aiAfterSave = after || null;
-  aiDraft = Object.assign({}, settings.ai, { keys: Object.assign({}, settings.ai.keys) });
-  if (aiDraft.key && !aiDraft.keys[aiDraft.provider]) aiDraft.keys[aiDraft.provider] = aiDraft.key;
-  renderAIProvider();
+  aiStep = { email: (noviAuth.get() || {}).email || aiStep.email || '', sent: false };
+  renderAccount();
   $('aiModal').classList.remove('hidden');
 }
-function renderAIProvider() {
-  const box = $('aiProvider'); box.innerHTML = '';
-  Object.entries(AI_PROVIDERS).forEach(([k, v]) => {
-    const b = document.createElement('button');
-    b.textContent = v.label;
-    b.className = k === aiDraft.provider ? 'active' : '';
-    b.onclick = () => { aiDraft.keys[aiDraft.provider] = $('aiKey').value.trim(); aiDraft.provider = k; aiDraft.model = ''; renderAIProvider(); };
-    box.appendChild(b);
+function closeAccount() { $('aiModal').classList.add('hidden'); aiAfterSave = null; }
+$('aiModal').addEventListener('pointerdown', e => { if (e.target.id === 'aiModal') closeAccount(); });
+function renderAccount(msg) {
+  const box = $('aiBody'); box.innerHTML = '';
+  const row = (...btns) => { const r = el('div', 'row'); r.append(el('span', 'grow'), ...btns); return r; };
+  const button = (text, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.onclick = fn; return b; };
+  const input = (id, ph, type) => { const i = document.createElement('input'); i.type = 'text'; i.id = id; i.placeholder = ph;
+    i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false; if (type) i.inputMode = type; return i; };
+  const status = el('div', 'muted', msg || '');
+  const s = noviAuth.get();
+  if (s && s.refresh) {
+    box.append(el('div', null, 'מחובר בתור ' + (s.email || 'משתמש Novi') + ' ✓'), status,
+      row(button('התנתקות', '', async () => { await noviAuth.signOut(); renderAccount('התנתקת.'); }),
+          button('סגור', 'primary', () => { const fn = aiAfterSave; closeAccount(); if (fn) fn(); })));
+    return;
+  }
+  if (!aiStep.sent) {
+    const mail = input('aiEmail', 'you@example.com', 'email'); mail.value = aiStep.email;
+    const send = button('שלח קוד', 'primary', async () => {
+      const email = mail.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'בדוק את כתובת המייל'; return; }
+      send.disabled = true; status.textContent = 'שולח…';
+      try { await noviAuth.sendCode(email); aiStep = { email, sent: true }; renderAccount('שלחתי קוד בן 6 ספרות ל-' + email); }
+      catch (e) { send.disabled = false; status.textContent = 'לא הצלחתי לשלוח: ' + e.message; }
+    });
+    box.append(el('label', null, 'מייל'), mail, status, row(button('ביטול', '', closeAccount), send));
+    setTimeout(() => mail.focus(), 50);
+    return;
+  }
+  const code = input('aiCode', '123456', 'numeric');
+  const go = button('התחבר', 'primary', async () => {
+    const c = code.value.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(c)) { status.textContent = 'הקוד הוא 6 ספרות'; return; }
+    go.disabled = true; status.textContent = 'בודק…';
+    try { await noviAuth.verify(aiStep.email, c); const fn = aiAfterSave; aiAfterSave = null;
+          $('aiModal').classList.add('hidden'); toast('מחובר ל-Novi ✓'); if (fn) fn(); }
+    catch (e) { go.disabled = false; status.textContent = 'הקוד לא נכון או שפג תוקפו. ' + e.message; }
   });
-  const pv = AI_PROVIDERS[aiDraft.provider];
-  $('aiHelp').textContent = pv.help;
-  $('aiKey').value = aiDraft.keys[aiDraft.provider] || '';
-  $('aiModel').value = aiDraft.model || pv.model;
+  box.append(el('label', null, 'הקוד מהמייל'), code, status,
+    row(button('מייל אחר', '', () => { aiStep.sent = false; renderAccount(); }), go));
+  setTimeout(() => code.focus(), 50);
 }
-$('aiCancel').onclick = () => { $('aiModal').classList.add('hidden'); aiAfterSave = null; };
-$('aiSave').onclick = () => {
-  const pv = AI_PROVIDERS[aiDraft.provider];
-  const model = $('aiModel').value.trim();
-  const key = $('aiKey').value.trim();
-  aiDraft.keys[aiDraft.provider] = key;
-  settings.ai = { provider: aiDraft.provider, key, model: model === pv.model ? '' : model, keys: aiDraft.keys };
-  saveSettings();
-  $('aiModal').classList.add('hidden');
-  const fn = aiAfterSave; aiAfterSave = null;
-  if (fn && settings.ai.key) fn();
-};
 
 // Step 1: read the question. Step 2: the app decides if it is a calculation, then asks for the right kind of answer.
 const AI_READ = 'Transcribe exactly the text written in this image (it may be handwritten, often Hebrew). ' +
@@ -1872,112 +1917,47 @@ async function cropRegion(p, region) {
   return c.toDataURL('image/jpeg', 0.9).split(',')[1];     // throws if a linked (online-only) image is inside
 }
 
+// Combines the images into one JPEG that fits the server's limit (one image per request).
+async function oneImage(images) {
+  const imgs = await Promise.all(images.map(b => new Promise((res, rej) => {
+    const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('תמונה לא תקינה'));
+    i.src = 'data:image/jpeg;base64,' + b;
+  })));
+  const cols = imgs.length > 1 ? 2 : 1, rows = Math.ceil(imgs.length / cols);
+  const cw = Math.max(...imgs.map(i => i.width)), ch = Math.max(...imgs.map(i => i.height));
+  let k = Math.min(1, 2400 / Math.max(cw * cols, ch * rows));
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(cw * cols * k); c.height = Math.round(ch * rows * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    imgs.forEach((im, n) => g.drawImage(im, (n % cols) * cw * k, Math.floor(n / cols) * ch * k, im.width * k, im.height * k));
+    for (const q of [0.85, 0.72, 0.6]) {
+      const url = c.toDataURL('image/jpeg', q);
+      if (url.length <= 1150000) return url;
+    }
+    k *= 0.8;
+  }
+  throw new Error('התמונה גדולה מדי, נסה אזור קטן יותר');
+}
+
 // images: array of base64 JPEGs. Returns the model's text.
-async function askAI(images, prompt, maxTokens) {
-  const ai = settings.ai, pv = AI_PROVIDERS[ai.provider], model = ai.model || pv.model;
-  prompt = prompt || AI_PROMPT; maxTokens = maxTokens || 1200;
-  if (ai.provider === 'groq') {
-    if (ai.model && !GROQ_VISION.test(ai.model)) { settings.ai.model = ''; saveSettings(); return askAI(images, prompt, maxTokens); }
-    try { return await groqCall(model, images, prompt, maxTokens, ai.key); }
-    catch (e) {
-      if (/invalid api key|401|unauthorized/i.test(e.message)) throw e;
-      // the model is gone or can't see images → try the other models this key has, one by one
-      const all = await groqModels(ai.key).catch(() => []);
-      const candidates = all.filter(id => id !== model && GROQ_VISION.test(id));
-      toast('✨ מחפש מודל שעובד…', 30000);
-      for (const m of candidates) {
-        try {
-          const out = await groqCall(m, images, prompt, maxTokens, ai.key);
-          settings.ai.model = m; saveSettings();
-          toast('עברתי אוטומטית למודל ' + m, 3000);
-          return out;
-        } catch (e2) { if (/invalid api key|401|rate limit|429/i.test(e2.message)) throw e2; }
-      }
-      throw new Error(all.length
-        ? 'ל-Groq אין כרגע מודל שיודע לקרוא תמונות. עבור ל-Gemini בהגדרות תשובות AI. (מודלים זמינים: ' + all.slice(0, 10).join(', ') + ')'
-        : e.message);
-    }
-  }
-  if (ai.provider === 'claude') {
-    const res = await fetchT('https://api.anthropic.com/v1/messages', 90000, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': ai.key, 'anthropic-version': '2023-06-01',
-                 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'user', content: [
-        ...images.map(b => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b } })),
-        { type: 'text', text: prompt } ] }] })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((data.error && data.error.message) || ('Claude ' + res.status));
-    return (data.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
-  }
+async function askAI(images, prompt) {
+  prompt = prompt || AI_PROMPT;
+  const token = await noviAuth.token();
+  if (!token) throw new Error('NOVI_SIGN_IN');
+  const body = { task: images.length ? 'complex' : 'small', schema: 'text', prompt,
+    instructions: 'You are Novi, a helpful study assistant for a student notebook. Follow the request exactly.' };
+  if (images.length) body.image = await oneImage(images);
+  let res;
   try {
-    return await geminiCall(model, images, prompt, maxTokens, ai.key);
-  } catch (e) {
-    // Google retires old models. Find a working one by itself and remember it.
-    if (!/no longer available|not found|not supported|deprecated|retired|404/i.test(e.message)) throw e;
-    const suggested = (e.message.match(/models\/([\w.\-]+)/g) || []).map(x => x.replace('models/', '').replace(/[.\-]+$/, ''))
-      .filter(n => n !== model);
-    const candidates = [...new Set([...suggested, await pickGeminiModel(ai.key).catch(() => null)].filter(Boolean))];
-    for (const m of candidates) {
-      try {
-        const out = await geminiCall(m, images, prompt, maxTokens, ai.key);
-        settings.ai.model = m; saveSettings();
-        toast('עברתי אוטומטית למודל ' + m, 3000);
-        return out;
-      } catch (e2) { if (!/no longer available|not found|not supported|deprecated|retired|404/i.test(e2.message)) throw e2; }
-    }
-    throw e;
-  }
-}
-async function groqCall(model, images, prompt, maxTokens, key) {
-  const res = await fetchT('https://api.groq.com/openai/v1/chat/completions', 90000, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + key },
-    body: JSON.stringify({ model, max_tokens: maxTokens, temperature: 0.2, messages: [{ role: 'user', content: [
-      { type: 'text', text: prompt },
-      ...images.map(b => ({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b } })) ] }] })
-  });
+    res = await fetchT(NOVI.ai, 100000, { method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+      body: JSON.stringify(body) });
+  } catch (e) { throw new Error('אין חיבור לשרת של Novi. בדוק אינטרנט ונסה שוב.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data.error && data.error.message) || ('Groq ' + res.status));
-  return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-}
-// Groq retires models often — list what this key can use
-async function groqModels(key) {
-  const d = await fetchT('https://api.groq.com/openai/v1/models', 15000, { headers: { 'authorization': 'Bearer ' + key } }).then(r => r.json());
-  return (d.data || []).filter(m => m.active !== false).map(m => m.id)
-    .filter(id => !/whisper|tts|playai|guard|prompt-guard|orpheus|distil|embed/i.test(id));
-}
-const GROQ_VISION = /vision|vl\b|-vl|scout|maverick|llama-4|pixtral|gemma-?3|qwen.*vl|multimodal|omni/i;
-// models that can probably see images first, then the biggest general ones
-function rankGroqModels(ids) {
-  const score = id => (/vision|vl\b|-vl|scout|maverick|llama-4|pixtral|gemma-?3|qwen.*vl|kimi|multimodal|omni/i.test(id) ? 100 : 0)
-    + (/maverick/i.test(id) ? 5 : 0) + (/70b|120b|large|235b|405b/i.test(id) ? 3 : 0) + (/instant|8b|mini|small|1b|3b/i.test(id) ? -3 : 0);
-  return ids.slice().sort((a, b) => score(b) - score(a));
-}
-async function geminiCall(model, images, prompt, maxTokens, key) {
-  const res = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, 90000, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [ { text: prompt },
-      ...images.map(b => ({ inline_data: { mime_type: 'image/jpeg', data: b } })) ] }] })
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data.error && data.error.message) || ('Gemini ' + res.status));
-  const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-  return parts.map(x => x.text || '').join('\n');
-}
-// asks Google which models this key can use and picks the newest "flash" one
-async function pickGeminiModel(key) {
-  const d = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`, 15000).then(r => r.json());
-  const names = (d.models || [])
-    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-    .map(m => m.name.replace('models/', ''))
-    .filter(n => /^gemini-/.test(n) && !/(tts|image|embed|audio|live|robotics|computer|learnlm|exp)/i.test(n));
-  const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
-  const score = n => (/flash/.test(n) && !/lite/.test(n) ? 2 : /lite/.test(n) ? 0 : 1) * 1000 + ver(n) * 10 + (/preview/.test(n) ? 0 : 1);
-  names.sort((a, b) => score(b) - score(a));
-  return names[0] || null;
+  if (res.status === 401) { noviAuth.set(null); throw new Error('NOVI_SIGN_IN'); }
+  if (!res.ok || !data.text) throw new Error(data.error || ('Novi ' + res.status));
+  return data.text;
 }
 function cleanAnswer(t) {
   return t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[*-]\s+/gm, '• ').replace(/\$/g, '')
@@ -1999,7 +1979,7 @@ function wrapText(text, size, maxW) {
 let aiBusy = false;
 async function answerSelection() {
   if (!sel || aiBusy) return;
-  if (!settings.ai.key) { openAISettings(answerSelection); return; }
+  if (!noviAuth.signedIn()) { openAISettings(answerSelection); return; }
   const p = sel.p, region = selBox();
   if (!region) return;
   aiBusy = true;
@@ -2027,7 +2007,7 @@ async function answerSelection() {
     toast(`קראתי: "${q.slice(0, 80)}" ✓`, 4000);
   } catch (e) {
     const m = String(e && e.message || e);
-    if (/api key|API_KEY|invalid x-api-key|401|403|PERMISSION/i.test(m)) { toast('המפתח לא תקין, בדוק אותו בהגדרות', 4000); openAISettings(); }
+    if (m === 'NOVI_SIGN_IN') { toast('צריך להתחבר ל-Novi', 3000); openAISettings(answerSelection); }
     else if (/tainted|insecure|SecurityError/i.test(m)) toast('יש באזור תמונה מקושרת שאי אפשר לשלוח. נסה בלי התמונה.', 4000);
     else toast('לא הצלחתי לקבל תשובה: ' + m.slice(0, 300), 7000);
   } finally { aiBusy = false; }
@@ -2132,10 +2112,10 @@ function parseCards(text) {
   });
 }
 async function createDeck() {
-  if (!settings.ai.key) { openAISettings(() => { $('studyModal').classList.remove('hidden'); createDeck(); }); $('studyModal').classList.add('hidden'); return; }
+  if (!noviAuth.signedIn()) { openAISettings(() => { $('studyModal').classList.remove('hidden'); createDeck(); }); $('studyModal').classList.add('hidden'); return; }
   let idx = [...study.pick].sort((a, b) => a - b).filter(i => pages[i] && pages[i].strokes.length);
   if (!idx.length) { toast('העמודים שבחרת ריקים'); return; }
-  const maxPages = settings.ai.provider === 'groq' ? 5 : 10;
+  const maxPages = 4;
   if (idx.length > maxPages) { toast(`אפשר עד ${maxPages} עמודים בפעם אחת, לקחתי את ${maxPages} הראשונים`, 3500); idx = idx.slice(0, maxPages); }
   const sh = sheet(); sh.innerHTML = '';
   sh.append(headerRow('יוצר כרטיסיות…'));
@@ -2157,7 +2137,7 @@ async function createDeck() {
   } catch (e) {
     if (!study) return;
     const m = String(e && e.message || e);
-    st.textContent = /tainted|insecure|SecurityError/i.test(m) ? 'יש בעמודים תמונה מקושרת שאי אפשר לשלוח.' : 'לא הצלחתי: ' + m.slice(0, 300);
+    st.textContent = m === 'NOVI_SIGN_IN' ? 'צריך להתחבר ל-Novi (תפריט ← חשבון Novi).' : /tainted|insecure|SecurityError/i.test(m) ? 'יש בעמודים תמונה מקושרת שאי אפשר לשלוח.' : 'לא הצלחתי: ' + m.slice(0, 300);
     const back = el('button', 'btn', 'חזרה'); back.onclick = () => { study.view = 'home'; renderStudy(); };
     sh.append(back);
   }
