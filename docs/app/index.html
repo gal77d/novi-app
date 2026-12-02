@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="מחברות">
+<meta name="apple-mobile-web-app-title" content="Notebooks">
 <meta name="theme-color" content="#f4f6fa">
-<title>המחברות שלי</title>
+<title>My Notebooks</title>
 <link rel="apple-touch-icon" id="appleIcon" href="icon-180.png">
 <link rel="icon" id="favIcon" href="icon-180.png">
 <style>
@@ -100,9 +100,9 @@
   #menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
   #menu .ver{font-size:12px;color:var(--muted);text-align:center;padding:6px}
   .toggle{width:42px;height:24px;border-radius:12px;background:#d6d2c8;position:relative;flex-shrink:0;transition:background .2s}
-  .toggle::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
   .toggle.on{background:#34c759}
-  .toggle.on::after{right:20px}
+  .toggle.on::after{left:20px}
   #menuBackdrop{position:fixed;inset:0;z-index:29}
 
   /* ---------- Modals ---------- */
@@ -170,8 +170,8 @@
   .chips .on{background:#7b3fc4;color:#fff}
   .chat{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:120px;max-height:52vh;padding:4px}
   .msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.55;font-size:16px}
-  .msg.me{align-self:flex-start;background:var(--accent);color:#fff}
-  .msg.ai{align-self:flex-end;background:#f1f3f8;color:#1b2235}
+  .msg.me{align-self:flex-end;background:var(--accent);color:#fff}
+  .msg.ai{align-self:flex-start;background:#f1f3f8;color:#1b2235}
   .msg.wait{opacity:.6}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chips button{padding:7px 12px;border-radius:999px;background:#eef2fb;color:#28407a;font-size:14px;font-weight:600}
@@ -205,11 +205,11 @@
 <!-- ===== Library ===== -->
 <section id="library">
   <div class="lib-head">
-    <h1>המחברות שלי</h1>
-    <button class="btn primary" id="bookBtn">+ ספר (PDF)</button>
+    <h1>My Notebooks</h1>
+    <button class="btn primary" id="bookBtn">+ Book (PDF)</button>
     <input type="file" id="bookFile" accept="application/pdf,.pdf" class="hidden">
-    <button class="btn" id="importBtn">שחזור</button>
-    <button class="btn" id="backupBtn">גיבוי</button>
+    <button class="btn" id="importBtn">Restore</button>
+    <button class="btn" id="backupBtn">Backup</button>
     <input type="file" id="importFile" accept="application/json,.json" class="hidden">
   </div>
   <div class="grid" id="grid"></div>
@@ -219,35 +219,35 @@
 <section id="editor" class="hidden">
   <header class="toolbar">
     <div class="bar">
-      <button class="icon" id="backBtn" title="חזרה"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="icon" id="backBtn" title="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="title" id="nbTitle"></div>
-      <span class="saved" id="saved">נשמר ✓</span>
+      <span class="saved" id="saved">Saved ✓</span>
       <span class="grow"></span>
       <form class="search" id="imgForm">
-        <input type="search" id="imgQuery" placeholder="חיפוש תמונה…" enterkeyhint="search" autocomplete="off">
-        <button class="icon" type="submit" title="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+        <input type="search" id="imgQuery" placeholder="Search images…" enterkeyhint="search" autocomplete="off">
+        <button class="icon" type="submit" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
       </form>
-      <button class="icon" id="photoBtn" title="תמונה מהמכשיר"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button>
+      <button class="icon" id="photoBtn" title="Photo from device"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button>
       <input type="file" id="photoFile" accept="image/*" class="hidden">
-      <button class="icon" id="cameraBtn" title="צילום"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button class="icon" id="cameraBtn" title="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <input type="file" id="cameraFile" accept="image/*" capture="environment" class="hidden">
       <div class="group">
-        <button class="icon" id="undoBtn" title="בטל"><svg viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h6"/><path d="M16 5l4 4-4 4"/></svg></button>
-        <button class="icon" id="redoBtn" title="בצע שוב"><svg viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/></svg></button>
+        <button class="icon" id="undoBtn" title="Undo"><svg viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/></svg></button>
+        <button class="icon" id="redoBtn" title="Redo"><svg viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h6"/><path d="M16 5l4 4-4 4"/></svg></button>
       </div>
-      <button class="icon" id="teacherBtn" title="מורה AI"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 4z"/><path d="M8.5 9.5h7M8.5 12h4.5"/></svg></button>
-      <button class="icon" id="lectureBtn" title="הקלטת שיעור"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-      <button class="icon" id="studyBtn" title="כרטיסיות ובוחן"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/><path d="M7.5 12.5h4M7.5 15.5h3"/></svg></button>
-      <button class="icon" id="addPageBtn" title="עמוד חדש"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12.5 10v6M9.5 13h6"/></svg></button>
-      <button class="icon" id="menuBtn" title="עוד"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+      <button class="icon" id="teacherBtn" title="AI teacher"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 4z"/><path d="M8.5 9.5h7M8.5 12h4.5"/></svg></button>
+      <button class="icon" id="lectureBtn" title="Record a lesson"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+      <button class="icon" id="studyBtn" title="Flashcards & quiz"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/><path d="M7.5 12.5h4M7.5 15.5h3"/></svg></button>
+      <button class="icon" id="addPageBtn" title="New page"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12.5 10v6M9.5 13h6"/></svg></button>
+      <button class="icon" id="menuBtn" title="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
     </div>
     <div class="bar">
       <div class="group">
-        <button class="icon" data-tool="pen" title="עט"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg></button>
-        <button class="icon" data-tool="hl" title="מרקר"><svg viewBox="0 0 24 24"><path d="M8.5 14.5L16 7l3 3-7.5 7.5z"/><path d="M8.5 14.5L6 17v2h4l1.5-1.5"/><path d="M4 21h8"/></svg></button>
-        <button class="icon" data-tool="eraser" title="מחק"><svg viewBox="0 0 24 24"><path d="M4.5 15.5l9-9 6 6-7 7H8z"/><path d="M9 11l6 6"/><path d="M12.5 19.5H20"/></svg></button>
-        <button class="icon" data-tool="select" title="בחירה (לאסו)"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.5 8 5.5S16.5 15 12 15s-8-2.5-8-5.5S7 4 12 4z" stroke-dasharray="3 3"/><path d="M8 14.5c-1 1.5-1 3.5 1 5"/></svg></button>
-        <button class="icon" data-tool="text" title="טקסט"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg></button>
+        <button class="icon" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg></button>
+        <button class="icon" data-tool="hl" title="Highlighter"><svg viewBox="0 0 24 24"><path d="M8.5 14.5L16 7l3 3-7.5 7.5z"/><path d="M8.5 14.5L6 17v2h4l1.5-1.5"/><path d="M4 21h8"/></svg></button>
+        <button class="icon" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24"><path d="M4.5 15.5l9-9 6 6-7 7H8z"/><path d="M9 11l6 6"/><path d="M12.5 19.5H20"/></svg></button>
+        <button class="icon" data-tool="select" title="Select (lasso)"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.5 8 5.5S16.5 15 12 15s-8-2.5-8-5.5S7 4 12 4z" stroke-dasharray="3 3"/><path d="M8 14.5c-1 1.5-1 3.5 1 5"/></svg></button>
+        <button class="icon" data-tool="text" title="Text"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg></button>
       </div>
       <div class="group" id="palette"></div>
       <input type="range" id="size" min="1" max="12" step="0.5">
@@ -262,37 +262,37 @@
 <!-- ===== Menu ===== -->
 <div id="menuBackdrop" class="hidden"></div>
 <div id="menu" class="hidden">
-  <button id="mPencil"><span>ציור רק עם העט (אצבע גוללת)</span><span class="toggle" id="pencilToggle"></span></button>
+  <button id="mPencil"><span>Draw with Pencil only (finger scrolls)</span><span class="toggle" id="pencilToggle"></span></button>
   <hr>
-  <button id="mPageType"><span>סוג הדף הזה (חלק / שורות…)</span><span>▦</span></button>
-  <button id="mSettings"><span>הגדרות מחברת</span><span>⚙︎</span></button>
-  <button id="mExport"><span>ייצוא העמוד כתמונה</span><span>⤴︎</span></button>
-  <button id="mPrint"><span>שמירת כל המחברת כ-PDF</span><span>⎙</span></button>
-  <button id="mZoom"><span>איפוס זום</span><span>⤢</span></button>
+  <button id="mPageType"><span>This page type (blank / lined…)</span><span>▦</span></button>
+  <button id="mSettings"><span>Notebook settings</span><span>⚙︎</span></button>
+  <button id="mExport"><span>Export page as image</span><span>⤴︎</span></button>
+  <button id="mPrint"><span>Save notebook as PDF</span><span>⎙</span></button>
+  <button id="mZoom"><span>Reset zoom</span><span>⤢</span></button>
   <hr>
-  <button id="mClear" class="danger"><span>ניקוי העמוד</span></button>
-  <button id="mDelPage" class="danger"><span>מחיקת העמוד</span></button>
+  <button id="mClear" class="danger"><span>Clear page</span></button>
+  <button id="mDelPage" class="danger"><span>Delete page</span></button>
   <div class="ver" id="verLabel"></div>
 </div>
 
 <!-- ===== Notebook modal ===== -->
 <div id="modal" class="modal hidden">
   <div class="sheet">
-    <h2 id="mTitle">מחברת חדשה</h2>
-    <label>שם</label>
-    <input type="text" id="mName" maxlength="40" placeholder="למשל: מדעים">
+    <h2 id="mTitle">New notebook</h2>
+    <label>Name</label>
+    <input type="text" id="mName" maxlength="40" placeholder="e.g. Science">
     <div class="chips" id="mChips"></div>
-    <label>צבע כריכה</label>
+    <label>Cover color</label>
     <div class="swatches" id="mCovers"></div>
-    <label>סוג דף</label>
+    <label>Page type</label>
     <div class="templates" id="mTemplates"></div>
-    <label>צבע נייר</label>
+    <label>Paper color</label>
     <div class="seg" id="mPaper"></div>
     <div class="row">
-      <button class="danger-btn" id="mDelete">מחיקת מחברת</button>
+      <button class="danger-btn" id="mDelete">Delete notebook</button>
       <span class="grow"></span>
-      <button class="btn" id="mCancel">ביטול</button>
-      <button class="btn primary" id="mOk">צור</button>
+      <button class="btn" id="mCancel">Cancel</button>
+      <button class="btn primary" id="mOk">Create</button>
     </div>
   </div>
 </div>
@@ -300,19 +300,19 @@
 <!-- ===== Page type picker ===== -->
 <div id="pageModal" class="modal hidden">
   <div class="sheet">
-    <h2 id="pTitle">עמוד חדש</h2>
-    <label>סוג הדף</label>
+    <h2 id="pTitle">New page</h2>
+    <label>Page type</label>
     <div class="templates" id="pTemplates"></div>
-    <div class="row"><span class="grow"></span><button class="btn" id="pCancel">ביטול</button></div>
+    <div class="row"><span class="grow"></span><button class="btn" id="pCancel">Cancel</button></div>
   </div>
 </div>
 
 <!-- ===== Text modal ===== -->
 <div id="textModal" class="modal hidden">
   <div class="sheet">
-    <h2 id="tTitle">טקסט</h2>
-    <textarea id="tInput" rows="4" placeholder="כתוב כאן…"></textarea>
-    <div class="row"><span class="grow"></span><button class="btn" id="tCancel">ביטול</button><button class="btn primary" id="tOk">הוספה</button></div>
+    <h2 id="tTitle">Text</h2>
+    <textarea id="tInput" rows="4" placeholder="Type here…"></textarea>
+    <div class="row"><span class="grow"></span><button class="btn" id="tCancel">Cancel</button><button class="btn primary" id="tOk">Add</button></div>
   </div>
 </div>
 
@@ -336,12 +336,12 @@
 <div id="imgModal" class="modal hidden">
   <div class="sheet wide">
     <div class="row" style="margin-top:0">
-      <h2 id="imgTitle" class="grow">תמונות</h2>
-      <button class="btn" id="imgClose">סגירה</button>
+      <h2 id="imgTitle" class="grow">Images</h2>
+      <button class="btn" id="imgClose">Close</button>
     </div>
     <div class="muted" id="imgStatus"></div>
     <div class="img-grid" id="imgResults"></div>
-    <div class="muted">תמונות מוויקיפדיה ומ-Openverse · לחיצה על תמונה מוסיפה אותה לעמוד</div>
+    <div class="muted">Images from Wikipedia, Wikimedia Commons and Openverse · tap an image to add it to the page</div>
   </div>
 </div>
 
@@ -352,7 +352,7 @@
 (() => {
 'use strict';
 
-const VERSION = '1.4';
+const VERSION = '1.5';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -360,9 +360,9 @@ const MAX_PX = 2200;                    // max canvas pixel width (memory safety
 const COVERS = ['#2f4858','#e76f51','#2a9d8f','#e9c46a','#6d597a','#264653','#f4a261','#8d99ae','#d62828','#118ab2','#3a5a40','#1d1d1f'];
 const INKS = ['#1b1b1f','#1f4fd1','#d62828','#1f9d6b','#f08c00','#7b2cbf'];
 const HLS = ['#ffe600','#7dff6a','#ff7ad9','#6ad7ff','#ffb347'];
-const TEMPLATES = [['blank','חלק'],['lined','שורות'],['grid','משבצות'],['dots','נקודות']];
-const PAPERS = [['white','לבן'],['cream','שמנת']];
-const SUBJECTS = ['מדעים','מתמטיקה','אנגלית','עברית','היסטוריה','פיזיקה','תנ"ך','רעיונות'];
+const TEMPLATES = [['blank','Blank'],['lined','Lined'],['grid','Grid'],['dots','Dots']];
+const PAPERS = [['white','White'],['cream','Cream']];
+const SUBJECTS = ['Science','Math','English','Hebrew','History','Physics','Bible','Ideas'];
 const HOLD_MS = 550;                    // hold the pen still this long → straight line / circle
 
 const $ = id => document.getElementById(id);
@@ -430,7 +430,7 @@ function renderLibrary() {
   grid.innerHTML = '';
   const nc = document.createElement('div');
   nc.className = 'card new-card';
-  nc.innerHTML = '<div class="cover"><div class="plus">+</div><div>מחברת חדשה</div></div>';
+  nc.innerHTML = '<div class="cover"><div class="plus">+</div><div>New notebook</div></div>';
   nc.onclick = () => openModal(null);
   grid.appendChild(nc);
 
@@ -453,7 +453,7 @@ function renderLibrary() {
     name.textContent = nb.name;
     const meta = document.createElement('div');
     meta.className = 'meta';
-    meta.textContent = `${nb.pageIds.length} עמודים · ${new Date(nb.updated).toLocaleDateString('he-IL')}`;
+    meta.textContent = `${nb.pageIds.length} ${nb.pageIds.length === 1 ? 'page' : 'pages'} · ${new Date(nb.updated).toLocaleDateString('en-GB')}`;
     card.append(cover, name, meta);
     cover.onclick = () => openNotebook(nb);
     grid.appendChild(card);
@@ -483,8 +483,8 @@ function openModal(nb) {
   modalNb = nb;
   mState = nb ? { name: nb.name, cover: nb.cover, template: nb.template, paper: nb.paper }
               : { name: '', cover: COVERS[Math.floor(Math.random() * COVERS.length)], template: 'lined', paper: 'white' };
-  $('mTitle').textContent = nb ? 'הגדרות מחברת' : 'מחברת חדשה';
-  $('mOk').textContent = nb ? 'שמירה' : 'צור';
+  $('mTitle').textContent = nb ? 'Notebook settings' : 'New notebook';
+  $('mOk').textContent = nb ? 'Save' : 'Create';
   $('mDelete').classList.toggle('hidden', !nb);
   $('mName').value = mState.name;
   const chips = $('mChips'); chips.innerHTML = '';
@@ -528,7 +528,7 @@ function closeModal() { $('modal').classList.add('hidden'); $('mName').blur(); }
 $('mCancel').onclick = closeModal;
 $('modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
 $('mOk').onclick = async () => {
-  mState.name = $('mName').value.trim() || 'מחברת ללא שם';
+  mState.name = $('mName').value.trim() || 'Untitled notebook';
   if (modalNb) {
     Object.assign(modalNb, { name: mState.name, cover: mState.cover, template: mState.template, paper: mState.paper, updated: Date.now() });
     await DB.put('notebooks', modalNb);
@@ -543,12 +543,12 @@ $('mOk').onclick = async () => {
 };
 $('mDelete').onclick = async () => {
   if (!modalNb) return;
-  if (!confirm(`למחוק את "${modalNb.name}" לצמיתות?`)) return;
+  if (!confirm(`Delete "${modalNb.name}" permanently?`)) return;
   const wasOpen = current === modalNb;
   await deleteNotebook(modalNb);
   closeModal();
   if (wasOpen) closeNotebook(); else renderLibrary();
-  toast('המחברת נמחקה');
+  toast('Notebook deleted');
 };
 
 /* ================= Editor: open / close ================= */
@@ -613,7 +613,7 @@ function buildPages() {
   });
   const add = document.createElement('button');
   add.className = 'add-page';
-  add.textContent = '+ עמוד חדש';
+  add.textContent = '+ New page';
   add.onclick = () => openPagePicker('add', pages.length - 1);
   wrap.appendChild(add);
   applySizes();
@@ -674,7 +674,7 @@ let picker = null;
 function openPagePicker(mode, index) {
   picker = { mode, index };
   const cur = pages[index] ? (pages[index].tpl || current.template) : current.template;
-  $('pTitle').textContent = mode === 'add' ? 'עמוד חדש' : `סוג דף לעמוד ${index + 1}`;
+  $('pTitle').textContent = mode === 'add' ? 'New page' : `Page type for page ${index + 1}`;
   const tp = $('pTemplates'); tp.innerHTML = '';
   TEMPLATES.forEach(([k, label]) => {
     const b = document.createElement('button');
@@ -689,7 +689,7 @@ function closePagePicker() { $('pageModal').classList.add('hidden'); picker = nu
 async function choosePageType(k) {
   const pk = picker; closePagePicker();
   if (!pk) return;
-  if (pk.mode === 'add') { await addPage(pk.index, k); toast('נוסף עמוד ' + TEMPLATES.find(t => t[0] === k)[1]); }
+  if (pk.mode === 'add') { await addPage(pk.index, k); toast('Added a page: ' + TEMPLATES.find(t => t[0] === k)[1]); }
   else { const p = pages[pk.index]; p.tpl = k; renderPage(p); scheduleSave(p); }
 }
 $('pCancel').onclick = closePagePicker;
@@ -697,7 +697,7 @@ $('pageModal').addEventListener('pointerdown', e => { if (e.target.id === 'pageM
 
 async function deletePage() {
   const i = currentPageIndex(), p = pages[i];
-  if (!confirm(`למחוק את עמוד ${i + 1}?`)) return;
+  if (!confirm(`Delete page ${i + 1}?`)) return;
   if (pages.length === 1) {   // keep at least one page: clear it instead
     pushUndo(p); p.strokes = []; renderPage(p); scheduleSave(p); return;
   }
@@ -712,7 +712,7 @@ async function deletePage() {
   buildPages();
   $('scroller').scrollTop = st;
   updateUndoButtons();
-  toast('העמוד נמחק');
+  toast('Page deleted');
 }
 
 /* ================= Rendering ================= */
@@ -733,7 +733,7 @@ function drawTemplate(ctx, nb, pageTpl) {
     ctx.strokeStyle = '#c9d6ea'; ctx.lineWidth = 1.6;
     for (let y = 150; y < H - 50; y += 46) line(ctx, 40, y, W - 40, y);
     ctx.strokeStyle = '#f0b4b4'; ctx.lineWidth = 1.6;
-    line(ctx, W - 110, 0, W - 110, H);
+    line(ctx, 110, 0, 110, H);
   } else if (tpl === 'grid') {
     ctx.strokeStyle = '#e2e6ed'; ctx.lineWidth = 1.2;
     for (let x = 40; x < W; x += 40) line(ctx, x, 0, x, H);
@@ -871,7 +871,7 @@ function loadPdfLib() {
     const s = document.createElement('script');
     s.src = 'lib/pdf.min.js';
     s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; res(window.pdfjsLib); };
-    s.onerror = () => { pdfLib = null; rej(new Error('לא הצלחתי לטעון את קורא ה-PDF (צריך אינטרנט בפעם הראשונה)')); };
+    s.onerror = () => { pdfLib = null; rej(new Error('Could not load the PDF reader (needs internet the first time)')); };
     document.head.appendChild(s);
   });
   return pdfLib;
@@ -882,7 +882,7 @@ function pdfDoc(fileId) {
     pdfDocs.set(fileId, (async () => {
       const lib = await loadPdfLib();
       const f = await DB.get('files', fileId);
-      if (!f) throw new Error('קובץ הספר חסר');
+      if (!f) throw new Error('The book file is missing');
       const data = f.blob ? new Uint8Array(await f.blob.arrayBuffer()) : new Uint8Array(f.data);
       return lib.getDocument({ data }).promise;
     })().catch(e => { pdfDocs.delete(fileId); throw e; }));
@@ -920,8 +920,8 @@ function drawPdfPage(ctx, p) {
   const c = pdfCache.get(key);
   if (!c) {
     ctx.save(); ctx.fillStyle = '#9aa0aa'; ctx.font = '600 28px -apple-system, Arial'; ctx.textAlign = 'center';
-    ctx.fillText('טוען עמוד…', W / 2, H / 2); ctx.restore();
-    pdfBitmap(p.pdf).then(() => { if (p.visible) renderPage(p); }).catch(err => { if (p.visible) toast(err.message || 'שגיאה בטעינת הספר', 4000); });
+    ctx.fillText('Loading page…', W / 2, H / 2); ctx.restore();
+    pdfBitmap(p.pdf).then(() => { if (p.visible) renderPage(p); }).catch(err => { if (p.visible) toast(err.message || 'Error loading the book', 4000); });
     return;
   }
   const k = Math.min(W / c.width, H / c.height);
@@ -934,7 +934,7 @@ function drawPdfPage(ctx, p) {
 async function importBook(file) {
   let doc;
   try {
-    toast('פותח את הספר…', 60000);
+    toast('Opening the book…', 60000);
     const lib = await loadPdfLib();
     const buf = await file.arrayBuffer();
     doc = await lib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
@@ -944,7 +944,7 @@ async function importBook(file) {
     for (let i = 1; i <= n; i++) {
       const id = uid(); pageIds.push(id);
       await DB.put('pages', { id, strokes: [], tpl: 'blank', pdf: { file: fileId, page: i } });
-      if (i % 25 === 0) toast(`מכין עמודים… ${i}/${n}`, 60000);
+      if (i % 25 === 0) toast(`Preparing pages… ${i}/${n}`, 60000);
     }
     // small cover picture from page 1
     let thumb = null;
@@ -962,9 +962,9 @@ async function importBook(file) {
     notebooks.push(nb);
     pdfDocs.set(fileId, Promise.resolve(doc));
     renderLibrary();
-    toast(`הספר נוסף · ${n} עמודים`, 3000);
+    toast(`Book added · ${n} pages`, 3000);
   } catch (e) {
-    toast('לא הצלחתי לפתוח את ה-PDF: ' + (e && e.message || e), 5000);
+    toast('Could not open the PDF: ' + (e && e.message || e), 5000);
   }
 }
 $('bookBtn').onclick = () => $('bookFile').click();
@@ -980,7 +980,7 @@ function scheduleSave(p) {
 }
 function savePageNow(p) {
   saveTimers.delete(p.id);
-  DB.put('pages', { id: p.id, strokes: p.strokes, tpl: p.tpl || null, pdf: p.pdf || null }).then(flashSaved).catch(() => toast('שגיאה בשמירה!'));
+  DB.put('pages', { id: p.id, strokes: p.strokes, tpl: p.tpl || null, pdf: p.pdf || null }).then(flashSaved).catch(() => toast('Save error!'));
   if (current) DB.put('notebooks', current);
 }
 function flushSaves() {
@@ -1052,7 +1052,7 @@ function updateToolbar() {
   $('pencilToggle').classList.toggle('on', settings.pencilOnly);
   updateUndoButtons();
 }
-const TOOL_TIPS = { select: 'הקף עם העט כדי לבחור · הקף שאלה ולחץ "✨ תשובה"', text: 'לחץ על הדף במקום שבו תרצה לכתוב' };
+const TOOL_TIPS = { select: 'Circle with the pen to select · circle a question and tap "✨ Answer"', text: 'Tap the page where you want to type' };
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   settings.tool = b.dataset.tool; saveSettings(); updateToolbar();
   if (TOOL_TIPS[settings.tool]) toast(TOOL_TIPS[settings.tool]);
@@ -1069,10 +1069,10 @@ function openMenu() { $('menu').classList.remove('hidden'); $('menuBackdrop').cl
 function closeMenu() { $('menu').classList.add('hidden'); $('menuBackdrop').classList.add('hidden'); }
 $('menuBtn').onclick = openMenu;
 $('menuBackdrop').onclick = closeMenu;
-$('verLabel').textContent = 'גרסה ' + VERSION;
+$('verLabel').textContent = 'Version ' + VERSION;
 $('mPencil').onclick = () => {
   settings.pencilOnly = !settings.pencilOnly; saveSettings(); updateToolbar();
-  toast(settings.pencilOnly ? 'רק העט מצייר, אצבע גוללת' : 'גם אצבע מציירת (גלילה בשתי אצבעות)');
+  toast(settings.pencilOnly ? 'Only the Pencil draws, finger scrolls' : 'Finger draws too (scroll with two fingers)');
 };
 $('mPageType').onclick = () => { closeMenu(); openPagePicker('change', currentPageIndex()); };
 $('mSettings').onclick = () => { closeMenu(); openModal(current); };
@@ -1083,7 +1083,7 @@ $('mClear').onclick = () => {
   closeMenu();
   const i = currentPageIndex(), p = pages[i];
   if (!p.strokes.length) return;
-  if (!confirm(`לנקות את עמוד ${i + 1}?`)) return;
+  if (!confirm(`Clear page ${i + 1}?`)) return;
   lastPage = p; pushUndo(p); p.strokes = []; renderPage(p); scheduleSave(p);
 };
 $('mDelPage').onclick = () => { closeMenu(); deletePage(); };
@@ -1322,20 +1322,20 @@ function showSelection() {
   const bar = document.createElement('div'); bar.className = 'h-bar';
   bar.addEventListener('pointerdown', ev => ev.stopPropagation());
   const items = selItems();
-  const ask = document.createElement('button'); ask.textContent = '✨ תשובה';
+  const ask = document.createElement('button'); ask.textContent = '✨ Answer';
   ask.onclick = () => answerSelection();
-  const tch = document.createElement('button'); tch.textContent = '🧑‍🏫 מורה';
+  const tch = document.createElement('button'); tch.textContent = '🧑‍🏫 Teacher';
   tch.onclick = () => teacherFromSelection();
   bar.append(ask, tch);
   if (!items.length) { rs.style.display = 'none'; el.append(rs, bar); sel.p.el.appendChild(el); keepBarInside(bar, sel.p.el); return; }
   if (items.length === 1 && items[0].t === 'text') {
-    const ed = document.createElement('button'); ed.textContent = 'עריכה';
+    const ed = document.createElement('button'); ed.textContent = 'Edit';
     ed.onclick = () => editText(sel.p, items[0]);
     bar.appendChild(ed);
   }
-  const dup = document.createElement('button'); dup.textContent = 'שכפול';
+  const dup = document.createElement('button'); dup.textContent = 'Duplicate';
   dup.onclick = duplicateSelection;
-  const del = document.createElement('button'); del.className = 'del'; del.textContent = 'מחיקה';
+  const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Delete';
   del.onclick = deleteSelection;
   bar.append(dup, del);
   el.append(rs, bar);
@@ -1489,7 +1489,7 @@ $('tOk').onclick = () => { const v = $('tInput').value.replace(/\s+$/, ''); cons
 $('textModal').addEventListener('pointerdown', e => { if (e.target.id === 'textModal') closeTextModal(); });
 
 function placeText(p, pt) {
-  openTextModal('טקסט חדש', '', 'הוספה', text => {
+  openTextModal('New text', '', 'Add', text => {
     const s = { t: 'text', id: uid(), text, x: pt.x, y: pt.y, size: settings.textSize, c: settings.penColor };
     let b = textBox(s);
     if (hasHebrew(text)) { s.x = pt.x - (b[2] - b[0]); }     // Hebrew grows to the left from where you tapped
@@ -1502,7 +1502,7 @@ function placeText(p, pt) {
   });
 }
 function editText(p, item) {
-  openTextModal('עריכת טקסט', item.text, 'שמירה', text => {
+  openTextModal('Edit text', item.text, 'Save', text => {
     lastPage = p; pushUndo(p);
     const c = cloneItem(item);
     c.text = text; c.b = textBox(c);
@@ -1539,7 +1539,7 @@ function endPinch() {
   const quickTap = !pinch.moved && performance.now() - pinch.t < 300;
   const zoomed = pinch.moved;
   pinch = null;
-  if (quickTap) { undo(); toast('בוטל'); }
+  if (quickTap) { undo(); toast('Undone'); }
   if (zoomed) rerenderVisible();
   lastMove = touches.size ? { t: performance.now(), vx: 0, vy: 0 } : null;
 }
@@ -1679,68 +1679,134 @@ function jsonp(url, ms = 9000) {
 }
 
 /* ================= Image search ================= */
-async function toEnglish(q) {
-  if (!hasHebrew(q)) return q;
+// 1) The AI turns any request (any language) into a precise English search query.
+// 2) Several free sources are searched: the exact Wikipedia article, Wikimedia Commons, Openverse, Wikipedia search.
+// 3) The AI picks which results really match, best first.
+const queryCache = new Map();
+async function imageQuery(q) {
+  if (queryCache.has(q)) return queryCache.get(q);
+  let out = q;
   try {
-    const d = await fetchT(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=he|en`, 5000).then(r => r.json());
-    const t = d && d.responseData && d.responseData.translatedText;
-    return t && !hasHebrew(t) ? t : q;
-  } catch (e) { return q; }
+    const t = await askAI([], 'Turn this request into the best English image-search query for a clear, educational picture ' +
+      '(a photo or diagram). Use the specific name of the thing. Add the word "diagram" only for science processes, body parts or ' +
+      'structures (e.g. "plant cell diagram", "human heart diagram"); for people, places, animals and objects use just the name ' +
+      '(e.g. "David Ben-Gurion", "Eiffel Tower", "African elephant"). ' +
+      'Reply with the query only, 1-5 words, no quotes.\nRequest: ' + q, 30,
+      { instructions: 'You write short, precise English image-search queries. Reply with the query only.' });
+    const c = cleanAnswer(t).split('\n')[0].replace(/^["'\s]+|["'.\s]+$/g, '');
+    if (c && c.length < 80 && !hasHebrew(c)) out = c;
+  } catch (e) {}
+  queryCache.set(q, out);
+  return out;
+}
+const badImage = /\.(svg|gif|tiff?|pdf|djvu|webm|ogv|ogg)$/i;
+function wikiLead(term) {              // the main picture of the article whose title matches
+  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&titles=${encodeURIComponent(term)}` +
+              `&prop=pageimages|images&piprop=thumbnail|original&pithumbsize=900&imlimit=12`;
+  return jsonp(url).then(d => {
+    const pages = d && d.query && d.query.pages ? Object.values(d.query.pages).filter(p => !p.missing) : [];
+    return pages.filter(p => p.thumbnail).map(p => ({ thumb: p.thumbnail.source, urls: [p.thumbnail.source], title: p.title + ' (main picture)', lead: true }));
+  });
+}
+function commonsImages(term) {
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=24` +
+              `&gsrsearch=${encodeURIComponent(term + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=700`;
+  return jsonp(url).then(d => d && d.query && d.query.pages
+    ? Object.values(d.query.pages).sort((a, b) => a.index - b.index)
+        .filter(p => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl && !badImage.test(p.title))
+        .map(p => {
+          const ii = p.imageinfo[0], meta = ii.extmetadata || {};
+          const desc = ((meta.ImageDescription && meta.ImageDescription.value) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 90);
+          return { thumb: ii.thumburl, urls: [ii.thumburl], title: p.title.replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ') + (desc ? ' — ' + desc : '') };
+        })
+    : []);
 }
 function wikiImages(lang, term) {
-  const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=0&gsrlimit=30` +
+  const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=0&gsrlimit=12` +
               `&gsrsearch=${encodeURIComponent(term)}&prop=pageimages&piprop=thumbnail&pithumbsize=700`;
   return jsonp(url).then(d => d && d.query && d.query.pages
     ? Object.values(d.query.pages).sort((a, b) => a.index - b.index)
-        .filter(p => p.thumbnail && !/\.svg/i.test(p.thumbnail.source))
+        .filter(p => p.thumbnail && !badImage.test(p.thumbnail.source))
         .map(p => ({ thumb: p.thumbnail.source, urls: [p.thumbnail.source], title: p.title }))
     : []);
 }
 function openverseImages(term) {
-  return fetchT(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(term)}&page_size=24&mature=false`)
+  return fetchT(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(term)}&page_size=20&mature=false`)
     .then(r => { if (!r.ok) throw new Error('openverse ' + r.status); return r.json(); })
-    .then(d => (d.results || []).filter(x => x.thumbnail).map(x => ({ thumb: x.thumbnail, urls: [x.thumbnail, x.url], title: x.title })));
+    .then(d => (d.results || []).filter(x => x.thumbnail).map(x => ({ thumb: x.thumbnail, urls: [x.thumbnail, x.url], title: x.title || '' })));
+}
+// Asks the AI which candidates match the request (by their titles), best first.
+async function rankImages(request, query, list) {
+  if (list.length < 3) return list;
+  const cand = list.slice(0, 40);
+  try {
+    const t = await askAI([], `A student wants a picture of: "${request}" (search: "${query}").\n` +
+      'Here are image results (number: title). Pick the ones that really show that, best and clearest first. ' +
+      'Prefer a clear photo or a simple diagram labeled in English (or with no labels); skip diagrams labeled in other languages ' +
+      '(titles ending in codes like ru, it, az, bn, de, fr), maps, logos, stamps, flags, coins and unrelated things.\n' +
+      'Reply with ONLY a JSON array of numbers, e.g. [3,1,7].\n\n' + cand.map((x, i) => `${i}: ${x.title}`).join('\n'), 120,
+      { instructions: 'You rank image search results for relevance. Reply with a JSON array of numbers only.' });
+    const m = t.match(/\[[\d,\s]*\]/);
+    if (!m) return list;
+    const order = [...new Set(JSON.parse(m[0]).filter(i => Number.isInteger(i) && i >= 0 && i < cand.length))];
+    if (!order.length) return list;
+    const picked = order.map(i => cand[i]);
+    const rest = list.filter(x => !picked.includes(x));
+    picked.forEach(x => { x.good = true; });
+    return picked.concat(rest);
+  } catch (e) { return list; }
+}
+async function findImages(request) {
+  const query = await imageQuery(request);
+  const errors = [];
+  const safe = (promise, name) => promise.catch(err => { errors.push(name + ': ' + (err && err.message || 'error')); return []; });
+  const plain = query.replace(/\b(diagram|photo|picture|image|illustration)s?\b/gi, '').replace(/\s+/g, ' ').trim() || query;
+  const groups = await Promise.all([safe(wikiLead(plain), 'Wikipedia'), safe(commonsImages(query), 'Commons'),
+                                    safe(openverseImages(query), 'Openverse'), safe(wikiImages('en', query), 'Wikipedia search')]);
+  const seen = new Set(), list = [];
+  const max = Math.max(0, ...groups.map(g => g.length));
+  groups[0].forEach(x => { seen.add(x.thumb); list.push(x); });           // the exact article picture first
+  for (let i = 0; i < max; i++) for (const g of groups.slice(1)) {
+    const x = g[i];
+    if (x && !seen.has(x.thumb)) { seen.add(x.thumb); list.push(x); }
+  }
+  const lead = list.filter(x => x.lead), others = list.filter(x => !x.lead);
+  return { query, errors, failedAll: errors.length === groups.length, list: lead.concat(await rankImages(request, query, others)) };
 }
 
 let searchToken = 0;
 async function searchImages(q) {
   const token = ++searchToken;
-  $('imgTitle').textContent = `תמונות: ${q}`;
-  $('imgStatus').textContent = 'מחפש…';
+  $('imgTitle').textContent = `Images: ${q}`;
+  $('imgStatus').textContent = 'Searching…';
   $('imgResults').innerHTML = '';
   $('imgModal').classList.remove('hidden');
-
-  const en = await toEnglish(q);
-  const errors = [];
-  const safe = (promise, name) => promise.catch(err => { errors.push(name + ': ' + (err && err.message || 'שגיאה')); return []; });
-  const jobs = [safe(wikiImages('en', en), 'ויקיפדיה'), safe(openverseImages(en), 'Openverse')];
-  if (hasHebrew(q)) jobs.unshift(safe(wikiImages('he', q), 'ויקיפדיה עברית'));
-  const groups = await Promise.all(jobs);
+  const { query, errors, failedAll, list } = await findImages(q);
   if (token !== searchToken) return;
-
-  const seen = new Set(), list = [];
-  const max = Math.max(0, ...groups.map(g => g.length));
-  for (let i = 0; i < max; i++) for (const g of groups) {
-    const x = g[i];
-    if (x && !seen.has(x.thumb)) { seen.add(x.thumb); list.push(x); }
-  }
   if (!list.length) {
-    $('imgStatus').textContent = errors.length === jobs.length
-      ? `החיפוש נכשל — ${errors.join(' · ')}`
-      : 'לא נמצאו תמונות. נסה מילה אחרת.';
+    $('imgStatus').textContent = failedAll ? `Search failed — ${errors.join(' · ')}` : 'No images found. Try other words.';
     return;
   }
-  $('imgStatus').textContent = (en !== q ? `חיפשתי גם "${en}" · ` : '') + `${list.length} תמונות`;
+  $('imgStatus').textContent = (query.toLowerCase() !== q.toLowerCase() ? `Searched for "${query}" · ` : '') + `${list.length} images · best matches first`;
   list.forEach(x => {
     const b = document.createElement('button');
     const im = document.createElement('img');
     im.loading = 'lazy'; im.src = x.thumb; im.alt = x.title || '';
     im.referrerPolicy = 'no-referrer';
     im.onerror = () => b.remove();
+    b.title = x.title || '';
     b.appendChild(im);
     b.onclick = () => insertFromUrls(x.urls);
     $('imgResults').appendChild(b);
   });
+}
+// The best single picture for a request (used by the teacher), already loaded and ready to place.
+async function bestImage(request) {
+  const { list } = await findImages(request);
+  for (const x of list.slice(0, 6)) {
+    for (const u of x.urls) { if (!u) continue; try { const img = await imageFromUrl(u); if (!img.remote) return img; } catch (e) {} }
+  }
+  return null;
 }
 
 /* --- turning an image into something we can save inside the notebook --- */
@@ -1778,13 +1844,13 @@ async function imageFromUrl(url) {
   return { src: url, w: im.naturalWidth, h: im.naturalHeight, remote: true };
 }
 async function insertFromUrls(urls) {
-  $('imgStatus').textContent = 'מוסיף לעמוד…';
+  $('imgStatus').textContent = 'Adding to the page…';
   let img = null;
   for (const u of urls) { if (!u) continue; try { img = await imageFromUrl(u); break; } catch (e) {} }
-  if (!img) { $('imgStatus').textContent = 'את התמונה הזו לא הצלחתי לטעון, נסה אחרת.'; return; }
+  if (!img) { $('imgStatus').textContent = 'Could not load this image, try another one.'; return; }
   $('imgModal').classList.add('hidden');
   placeImage(img);
-  if (img.remote) toast('התמונה נוספה, אבל תוצג רק כשיש אינטרנט', 3500);
+  if (img.remote) toast('Image added, but it only shows when online', 3500);
 }
 function placeImage(img) {
   const p = pages[currentPageIndex()];
@@ -1801,7 +1867,7 @@ function placeImage(img) {
   settings.tool = 'select'; saveSettings(); updateToolbar();
   renderPage(p); scheduleSave(p);
   sel = { p, ids: new Set([item.id]) }; showSelection();
-  toast('גרור להזזה · העיגול בפינה משנה גודל');
+  toast('Drag to move · the corner circle resizes');
 }
 $('imgForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -1822,7 +1888,7 @@ $('photoFile').onchange = $('cameraFile').onchange = async e => {
   if (!f) return;
   const obj = URL.createObjectURL(f);
   try { placeImage(imgToData(await loadImg(obj, false), f.type === 'image/png')); }
-  catch (err) { toast('לא הצלחתי לפתוח את התמונה'); }
+  catch (err) { toast('Could not open the image'); }
   finally { URL.revokeObjectURL(obj); }
 };
 
@@ -1866,7 +1932,7 @@ async function cropRegion(p, region) {
 // Combines the images into one JPEG that fits the server's limit (one image per request).
 async function oneImage(images) {
   const imgs = await Promise.all(images.map(b => new Promise((res, rej) => {
-    const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('תמונה לא תקינה'));
+    const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Invalid image'));
     i.src = 'data:image/jpeg;base64,' + b;
   })));
   const cols = imgs.length > 1 ? 2 : 1, rows = Math.ceil(imgs.length / cols);
@@ -1883,7 +1949,7 @@ async function oneImage(images) {
     }
     k *= 0.8;
   }
-  throw new Error('התמונה גדולה מדי, נסה אזור קטן יותר');
+  throw new Error('The image is too large, try a smaller area');
 }
 
 // images: array of base64 JPEGs. Returns the model's text.
@@ -1898,10 +1964,10 @@ async function askAI(images, prompt, maxTokens, opts) {
     res = await fetchT(NOVI_AI, 100000, { method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body) });
-  } catch (e) { throw new Error('אין חיבור לשרת ה-AI. בדוק אינטרנט ונסה שוב.'); }
+  } catch (e) { throw new Error('Cannot reach the AI server. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 429) throw new Error('נגמרה המכסה החינמית של ה-AI להיום. היא מתחדשת בשתיים בלילה.');
-  if (!res.ok || !data.text) throw new Error(data.error || ('שגיאת AI ' + res.status));
+  if (res.status === 429) throw new Error('The free AI allowance for today is used up. It resets at 2:00 AM (Israel time).');
+  if (!res.ok || !data.text) throw new Error(data.error || ('AI error ' + res.status));
   return data.text;
 }
 function cleanAnswer(t) {
@@ -1922,21 +1988,21 @@ function wrapText(text, size, maxW) {
   }).join('\n');
 }
 // Hebrew-first tutor voice used by every AI feature.
-const AI_TUTOR = 'אתה מורה פרטי סבלני ומדויק לתלמיד ישראלי. ענה תמיד בעברית תקנית, פשוטה וברורה ' +
-  '(אלא אם התלמיד כתב בשפה אחרת - אז ענה בשפה שלו). אתה עונה על כל סוג של שאלה: ידע כללי, היסטוריה, ' +
-  'מדעים, תנ"ך, ספרות, אנגלית, חשבון ומתמטיקה. אל תמציא עובדות; אם אינך בטוח, אמור זאת. ' +
-  'טקסט רגיל בלבד: בלי Markdown, בלי כוכביות, בלי LaTeX (כתוב x^2, √, ×, ÷, π).';
-const AI_ONE_STEP = 'בתמונה יש שאלה או תרגיל מתוך מחברת של תלמיד (לרוב בעברית, לפעמים בכתב יד). ' +
-  'קודם קרא בדיוק מה כתוב, ואז ענה.\n' +
-  '- אם זו שאלת ידע (למשל "מי היה ראש הממשלה הראשון?") - ענה על העובדה עצמה ב-1-3 משפטים.\n' +
-  '- אם זה תרגיל חשבון/מתמטיקה - כתוב את שלבי הפתרון, שלב בכל שורה, והתוצאה הסופית בשורה האחרונה.\n' +
-  '- אם זו בקשה (תרגם, הסבר, כתוב משפט) - בצע אותה.\n' +
-  'החזר בדיוק בפורמט הזה, בלי שום דבר נוסף:\nשאלה: <מה שקראת>\nתשובה: <התשובה>';
+const AI_TUTOR = 'You are a patient, accurate private tutor for a student. Always answer in the same language the student ' +
+  'used (English question → English answer, Hebrew question → Hebrew answer). You answer every kind of question: general ' +
+  'knowledge, history, science, literature, languages, arithmetic and math. Never invent facts; if you are not sure, say so. ' +
+  'Plain text only: no Markdown, no asterisks, no LaTeX (write x^2, √, ×, ÷, π).';
+const AI_ONE_STEP = 'The image shows a question or exercise from a student notebook (often handwritten, in English or Hebrew). ' +
+  'First read exactly what is written, then answer it, in the same language it is written in.\n' +
+  '- A knowledge question (e.g. "Who was the first prime minister of Israel?"): answer the fact itself in 1-3 sentences.\n' +
+  '- A math exercise: write the solution steps, one step per line, with the final result on the last line.\n' +
+  '- A request (translate, explain, write a sentence): do it.\n' +
+  'Reply in exactly this format and nothing else:\nQuestion: <what you read>\nAnswer: <the answer>';
 function splitAnswer(raw) {
   const t = cleanAnswer(raw || '');
-  const m = t.match(/שאלה\s*[:：]\s*([\s\S]*?)\n?\s*תשובה\s*[:：]\s*([\s\S]*)$/);
+  const m = t.match(/(?:Question|שאלה)\s*[:：]\s*([\s\S]*?)\n?\s*(?:Answer|תשובה)\s*[:：]\s*([\s\S]*)$/i);
   if (m) return { q: m[1].replace(/\s+/g, ' ').trim(), a: m[2].trim() };
-  return { q: '', a: t.replace(/^תשובה\s*[:：]\s*/, '').trim() };
+  return { q: '', a: t.replace(/^(?:Answer|תשובה)\s*[:：]\s*/i, '').trim() };
 }
 // Writes a blue answer under a region of the page (or at the top of an empty spot) and selects it.
 function placeAnswer(p, region, text) {
@@ -1960,20 +2026,20 @@ async function answerSelection() {
   const p = sel.p, region = selBox();
   if (!region) return;
   aiBusy = true;
-  toast('✨ חושב על התשובה…', 60000);
+  toast('✨ Thinking…', 60000);
   try {
     const b64 = await cropRegion(p, region);
     let { q, a } = splitAnswer(await askAI([b64], AI_ONE_STEP, 900));
     if (!a || /^(i (can'?t|cannot|am unable)|sorry|לא (ניתן|אוכל|יכול))/i.test(a)) {
-      ({ q, a } = splitAnswer(await askAI([b64], AI_ONE_STEP + '\nחשוב: חייבים לענות על השאלה עצמה.', 900, { model: 'mistral' })));
+      ({ q, a } = splitAnswer(await askAI([b64], AI_ONE_STEP + '\nImportant: you must answer the question itself.', 900, { model: 'mistral' })));
     }
-    if (!a) throw new Error('לא הצלחתי לקרוא את השאלה. נסה לכתוב ברור יותר או להקיף שוב.');
+    if (!a) throw new Error('Could not read the question. Write more clearly or circle it again.');
     placeAnswer(p, region, a);
-    toast(q ? `קראתי: "${q.slice(0, 80)}" ✓` : 'התשובה נוספה ✓', 4000);
+    toast(q ? `Read: "${q.slice(0, 80)}" ✓` : 'Answer added ✓', 4000);
   } catch (e) {
     const m = String(e && e.message || e);
-    if (/tainted|insecure|SecurityError/i.test(m)) toast('יש באזור תמונה מקושרת שאי אפשר לשלוח. נסה בלי התמונה.', 4000);
-    else toast('לא הצלחתי לקבל תשובה: ' + m.slice(0, 300), 7000);
+    if (/tainted|insecure|SecurityError/i.test(m)) toast('The area has a linked image that cannot be sent. Try without it.', 4000);
+    else toast('Could not get an answer: ' + m.slice(0, 300), 7000);
   } finally { aiBusy = false; }
 }
 
@@ -1985,36 +2051,42 @@ async function teacherFromSelection() {
   const p = sel.p, region = selBox();
   if (!region) return;
   try { openTeacher({ p, region, b64: await cropRegion(p, region) }); }
-  catch (e) { toast('יש באזור תמונה מקושרת שאי אפשר לשלוח. נסה בלי התמונה.', 4000); }
+  catch (e) { toast('The area has a linked image that cannot be sent. Try without it.', 4000); }
 }
 function openTeacher(ctx) {
   teacher = Object.assign({ msgs: [], busy: false }, ctx || {});
   $('teacherModal').classList.remove('hidden');
   $('teacherModal').classList.toggle('dock', !!(settings.teacherWrites && current && pages.length));
   renderTeacher();
-  if (teacher.b64) teacherAsk('מה כתוב כאן? הסבר לי את זה בפשטות, ואם זו שאלה - עזור לי להבין איך פותרים אותה.', true);
+  if (teacher.b64) teacherAsk('What does this say? Explain it simply, and if it is a question, help me understand how to solve it.', true);
 }
 function closeTeacher() { $('teacherModal').classList.add('hidden'); teacher = null; }
 $('teacherBtn').onclick = () => openTeacher(null);
 $('teacherModal').addEventListener('pointerdown', e => { if (e.target.id === 'teacherModal') closeTeacher(); });
 function renderTeacher() {
   const sh = tSheet(); sh.innerHTML = '';
-  sh.append(headerRow('🧑‍🏫 המורה', null, closeTeacher));
+  sh.append(headerRow('🧑‍🏫 Teacher', null, closeTeacher));
   if (teacher.b64) {
     const im = el('img', 'tch-img'); im.src = 'data:image/jpeg;base64,' + teacher.b64; sh.append(im);
   }
   const chat = el('div', 'chat');
-  if (!teacher.msgs.length) chat.append(el('div', 'muted', teacher.lecture ? 'שאל כל שאלה על השיעור שהוקלט.' : teacher.b64
-    ? 'שואל את המורה על החלק שסימנת…'
-    : 'אפשר לשאול כל שאלה: היסטוריה, מדעים, אנגלית, חשבון… כדי לשאול על משהו מהמחברת, סמן אותו עם הלאסו ולחץ "מורה".'));
-  teacher.msgs.forEach(m => { if (!m.hidden) chat.append(el('div', 'msg ' + (m.me ? 'me' : 'ai') + (m.wait ? ' wait' : ''), m.text)); });
+  if (!teacher.msgs.length) chat.append(el('div', 'muted', teacher.lecture ? 'Ask anything about the recorded lesson.' : teacher.b64
+    ? 'Asking the teacher about the part you selected…'
+    : 'Ask anything: history, science, languages, math… To ask about something in your notebook, circle it with the lasso and tap "Teacher". You can also ask for a picture.'));
+  teacher.msgs.forEach(m => {
+    if (m.hidden) return;
+    const b = el('div', 'msg ' + (m.me ? 'me' : 'ai') + (m.wait ? ' wait' : ''), m.text);
+    if (m.img) { const i = el('img', 'tch-img'); i.src = m.img; i.style.display = 'block'; i.style.marginTop = '8px'; b.append(i); }
+    else if (m.imgNote) b.append(el('div', 'muted', m.imgNote));
+    chat.append(b);
+  });
   sh.append(chat);
   const chips = el('div', 'chips');
-  [['שלב אחר שלב', 'תסביר לי את זה שלב אחר שלב, לאט.'], ['תן דוגמה', 'תן לי דוגמה נוספת דומה, עם פתרון.'],
-   ['תבחן אותי', 'תשאל אותי שאלה אחת על הנושא הזה ותחכה לתשובה שלי.'], ['פשוט יותר', 'תסביר את זה יותר פשוט, כמו לילד בן 12.']]
+  [['Step by step', 'Explain this to me step by step, slowly.'], ['Example', 'Give me another similar example, with the solution.'], ['Add a picture', 'Show me a picture or diagram that helps explain this.'],
+   ['Quiz me', 'Ask me one question about this topic and wait for my answer.'], ['Simpler', 'Explain it more simply, like to a 12-year-old.']]
     .forEach(([label, q]) => { const b = el('button', null, label); b.onclick = () => teacherAsk(q); chips.append(b); });
   if (current && pages.length) {
-    const wr = el('button', settings.teacherWrites ? 'on' : null, settings.teacherWrites ? '✍️ כותב בדף' : '✍️ לכתוב בדף?');
+    const wr = el('button', settings.teacherWrites ? 'on' : null, settings.teacherWrites ? '✍️ Writes on page' : '✍️ Write on page?');
     wr.onclick = () => {
       settings.teacherWrites = !settings.teacherWrites; saveSettings();
       $('teacherModal').classList.toggle('dock', settings.teacherWrites);
@@ -2024,18 +2096,18 @@ function renderTeacher() {
   }
   const last = [...teacher.msgs].reverse().find(m => !m.me && !m.wait);
   if (last && current && pages.length && !settings.teacherWrites) {
-    const add = el('button', null, '📝 הוסף לעמוד');
+    const add = el('button', null, '📝 Add to page');
     add.onclick = () => {
       const p = teacher.p || pages[currentPageIndex()];
       placeAnswer(p, teacher.p ? teacher.region : null, last.text);
-      closeTeacher(); toast('ההסבר נוסף לעמוד ✓');
+      closeTeacher(); toast('Added to the page ✓');
     };
     chips.append(add);
   }
   sh.append(chips);
   const row = el('div', 'ask-row');
-  const ta = document.createElement('textarea'); ta.placeholder = 'כתוב שאלה למורה…'; ta.dir = 'auto';
-  const send = el('button', 'btn primary', 'שלח');
+  const ta = document.createElement('textarea'); ta.placeholder = 'Ask the teacher…'; ta.dir = 'auto';
+  const send = el('button', 'btn primary', 'Send');
   const go = () => { const v = ta.value.trim(); if (v) teacherAsk(v); };
   send.onclick = go;
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
@@ -2043,16 +2115,16 @@ function renderTeacher() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR) {
     const mic = el('button', 'btn', '🎤');
-    mic.title = 'דבר במקום לכתוב';
+    mic.title = 'Speak instead of typing';
     mic.onclick = () => {
       try {
-        const r = new SR(); r.lang = 'he-IL'; r.interimResults = true;
+        const r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true;
         mic.textContent = '…';
         r.onresult = ev => { ta.value = [...ev.results].map(x => x[0].transcript).join(' '); };
         r.onend = () => { mic.textContent = '🎤'; if (ta.value.trim()) go(); };
         r.onerror = () => { mic.textContent = '🎤'; };
         r.start();
-      } catch (e) { toast('הדפדפן לא מאפשר הכתבה כרגע'); }
+      } catch (e) { toast('Dictation is not available right now'); }
     };
     row.append(mic);
   }
@@ -2063,31 +2135,63 @@ function renderTeacher() {
 async function teacherAsk(question, hidden) {
   if (!teacher || teacher.busy) return;
   teacher.msgs.push({ me: true, text: question, hidden });
-  const wait = { me: false, text: 'חושב…', wait: true };
+  const wait = { me: false, text: 'Thinking…', wait: true };
   teacher.msgs.push(wait);
   teacher.busy = true; renderTeacher();
   const t = teacher;
   try {
     const history = t.msgs.filter(m => !m.wait).slice(-12, -1)
-      .map(m => (m.me ? 'תלמיד: ' : 'מורה: ') + m.text).join('\n');
-    const prompt = (t.b64 ? 'התלמיד סימן את החלק שבתמונה במחברת שלו ושואל עליו.\n' : '') +
-      (t.lecture ? 'זה תמלול של שיעור שהתלמיד הקליט (יכולות להיות טעויות תמלול):\n' + t.lecture.slice(0, 40000) + '\n\n' : '') +
-      (history ? 'השיחה עד עכשיו:\n' + history + '\n\n' : '') +
-      'השאלה החדשה של התלמיד: ' + question + '\n\n' +
-      'ענה כמורה: ברור, מדויק וקצר (עד 8 משפטים), בעברית. אם יש חישוב - שלב בכל שורה.';
-    const text = cleanAnswer(await askAI(t.b64 ? [t.b64] : [], prompt, 1200));
-    wait.text = text || 'לא התקבלה תשובה, נסה שוב.';
+      .map(m => (m.me ? 'Student: ' : 'Teacher: ') + m.text).join('\n');
+    const prompt = (t.b64 ? 'The student selected the part shown in the image in their notebook and is asking about it.\n' : '') +
+      (t.lecture ? 'This is a transcript of a lesson the student recorded (it may contain transcription mistakes):\n' + t.lecture.slice(0, 40000) + '\n\n' : '') +
+      (history ? 'Conversation so far:\n' + history + '\n\n' : '') +
+      'The student\'s new message: ' + question + '\n\n' +
+      'Answer as a teacher: clear, accurate and short (up to 8 sentences), in the same language as the student\'s message. If there is a calculation, put one step per line. ' +
+      'If a picture or diagram would really help (or the student asks for one), add one last line exactly like: IMAGE: <short English image search query>';
+    let text = cleanAnswer(await askAI(t.b64 ? [t.b64] : [], prompt, 1200));
+    const im = text.match(/\n?\s*IMAGE\s*[:：]\s*(.+)\s*$/i);
+    let imageQ = null;
+    if (im) { imageQ = im[1].trim(); text = text.slice(0, im.index).trim(); }
+    if (!imageQ && /\b(picture|image|photo|diagram|draw|show me)\b|תמונה|ציור|שרטוט|תראה לי/i.test(question)) imageQ = question;
+    wait.text = text || 'No answer came back, try again.';
+    if (imageQ) wait.imageQ = imageQ;
     if (text && settings.teacherWrites && current && pages.length) {
       wait.wait = false; t.busy = false;
       if (teacher === t) renderTeacher();
       await teacherWrite(t, text);
+      if (imageQ) await teacherImage(t, wait, imageQ);
       return;
     }
+    if (imageQ) { wait.wait = false; t.busy = false; if (teacher === t) renderTeacher(); await teacherImage(t, wait, imageQ); return; }
   } catch (e) {
-    wait.text = 'לא הצלחתי לענות: ' + String(e && e.message || e).slice(0, 200);
+    wait.text = 'Could not answer: ' + String(e && e.message || e).slice(0, 200);
   }
   wait.wait = false; t.busy = false;
   if (teacher === t) renderTeacher();
+}
+
+// Finds a fitting picture and puts it on the page under the teacher's writing (and in the chat).
+async function teacherImage(t, msg, request) {
+  msg.imgNote = '🖼️ Looking for a picture…';
+  if (teacher === t) renderTeacher();
+  let img = null;
+  try { img = await bestImage(request); } catch (e) {}
+  if (!img) { msg.imgNote = '🖼️ No fitting picture found.'; if (teacher === t) renderTeacher(); return; }
+  msg.imgNote = null; msg.img = img.src;
+  if (teacher === t) renderTeacher();
+  if (!(settings.teacherWrites && current && pages.length)) return;
+  let p = t.writePage || t.p || pages[currentPageIndex()];
+  let iw = W * 0.45, ih = iw * img.h / img.w;
+  if (ih > H * 0.35) { ih = H * 0.35; iw = ih * img.w / img.h; }
+  let y = t.writeY != null ? t.writeY : 40;
+  if (y + ih > H - 30) { await addPage(pages.indexOf(p), null); p = lastPage; y = 50; }
+  const item = { t: 'img', id: uid(), src: img.src, x: (W - iw) / 2, y, w: iw, h: ih };
+  item.b = bbox(item);
+  lastPage = p; pushUndo(p);
+  p.strokes.push(item);
+  t.writePage = p; t.writeY = y + ih + 26;
+  renderPage(p); scheduleSave(p);
+  if (p.el) $('scroller').scrollTo({ top: p.el.offsetTop + (y / H) * p.el.offsetHeight - 240, behavior: 'smooth' });
 }
 
 // The teacher writes its answer on the page in handwriting, letter by letter.
@@ -2140,7 +2244,7 @@ function openLectures() {
   renderLectures();
 }
 function closeLectures() {
-  if (lec && lec.view === 'rec') { toast('קודם עצור את ההקלטה'); return; }
+  if (lec && lec.view === 'rec') { toast('Stop the recording first'); return; }
   if (lec && lec.audioUrl) URL.revokeObjectURL(lec.audioUrl);
   $('lectureModal').classList.add('hidden'); lec = null;
 }
@@ -2153,17 +2257,17 @@ async function renderLectures() {
   if (!lec) return;
   const sh = lSheet(); sh.innerHTML = '';
   if (lec.view === 'list') {
-    sh.append(headerRow('🎙️ שיעורים מוקלטים', null, closeLectures));
-    const start = el('button', 'btn primary', '● התחל הקלטה');
+    sh.append(headerRow('🎙️ Recorded lessons', null, closeLectures));
+    const start = el('button', 'btn primary', '● Start recording');
     start.onclick = startRecording;
-    sh.append(start, el('div', 'muted', 'ההקלטה נשמרת באייפד. התמלול נעשה בזמן ההקלטה, כל 40 שניות. השאר את האפליקציה פתוחה והמסך דלוק בזמן השיעור.'));
+    sh.append(start, el('div', 'muted', 'The recording is saved on this iPad and transcribed every 40 seconds while you record. Keep the app open and the screen on during the lesson.'));
     const list = el('div', 'lec-list');
     const all = await lecturesOfNotebook();
-    if (!all.length) list.append(el('div', 'muted', 'עוד אין שיעורים במחברת הזאת.'));
+    if (!all.length) list.append(el('div', 'muted', 'No lessons in this notebook yet.'));
     all.forEach(l => {
       const it = el('button', 'lec-item');
       const info = el('div', 'grow');
-      info.append(el('div', null, l.title), el('div', 'muted', new Date(l.created).toLocaleString('he-IL') + ' · ' + fmtTime(l.duration || 0)));
+      info.append(el('div', null, l.title), el('div', 'muted', new Date(l.created).toLocaleString('en-GB') + ' · ' + fmtTime(l.duration || 0)));
       it.append(info, el('span', null, '›'));
       it.onclick = () => openLecture(l.id);
       list.append(it);
@@ -2172,13 +2276,13 @@ async function renderLectures() {
     return;
   }
   if (lec.view === 'rec') {
-    sh.append(headerRow('מקליט…', null, () => toast('קודם עצור את ההקלטה')));
+    sh.append(headerRow('Recording…', null, () => toast('Stop the recording first')));
     const r = el('div', 'row'); r.append(el('span', 'rec-dot'), el('span', 'grow'));
     const time = el('div', 'rec-time', fmtTime(Date.now() - lec.started));
-    const stop = el('button', 'btn primary', '■ עצור ושמור');
+    const stop = el('button', 'btn primary', '■ Stop and save');
     stop.onclick = stopRecording;
-    const tr = el('div', 'transcript', lec.parts.filter(Boolean).join(' ') || 'התמלול יופיע כאן תוך כדקה…');
-    sh.append(r, time, el('label', null, 'תמלול חי'), tr, stop);
+    const tr = el('div', 'transcript', lec.parts.filter(Boolean).join(' ') || 'The transcript appears here within about a minute…');
+    sh.append(r, time, el('label', null, 'Live transcript'), tr, stop);
     clearInterval(lec.tick);
     lec.tick = setInterval(() => { time.textContent = fmtTime(Date.now() - lec.started); }, 500);
     tr.scrollTop = tr.scrollHeight;
@@ -2194,22 +2298,22 @@ async function renderLectures() {
     }
     const pending = (l.parts || []).filter(x => x == null).length;
     const text = lectureText(l);
-    sh.append(el('label', null, 'תמלול' + (pending ? ` (${pending} חלקים עוד לא תומללו)` : '')),
-              el('div', 'transcript', text || 'אין תמלול עדיין.'));
-    if (l.summary) sh.append(el('label', null, 'סיכום'), el('div', 'transcript', l.summary));
+    sh.append(el('label', null, 'Transcript' + (pending ? ` (${pending} parts not transcribed yet)` : '')),
+              el('div', 'transcript', text || 'No transcript yet.'));
+    if (l.summary) sh.append(el('label', null, 'Summary'), el('div', 'transcript', l.summary));
     const st = el('div', 'muted', lec.status || '');
     const row = el('div', 'chips');
     const btn = (label, fn) => { const b = el('button', null, label); b.onclick = fn; row.append(b); };
-    if (pending) btn('🔁 תמלל חלקים חסרים', () => retranscribe(l));
+    if (pending) btn('🔁 Transcribe missing parts', () => retranscribe(l));
     if (text) {
-      btn(l.summary ? '✨ סכם שוב' : '✨ סיכום', () => summarizeLecture(l));
-      if (l.summary) btn('📝 הוסף סיכום לעמוד', () => addSummaryToPage(l));
-      btn('🃏 כרטיסיות מהשיעור', () => cardsFromLecture(l));
-      btn('🧑‍🏫 שאל על השיעור', () => { closeLectures(); openTeacher({ lecture: text }); });
+      btn(l.summary ? '✨ Summarize again' : '✨ Summary', () => summarizeLecture(l));
+      if (l.summary) btn('📝 Add summary to page', () => addSummaryToPage(l));
+      btn('🃏 Flashcards from lesson', () => cardsFromLecture(l));
+      btn('🧑‍🏫 Ask about the lesson', () => { closeLectures(); openTeacher({ lecture: text }); });
     }
-    btn('✏️ שם', async () => { const n = prompt('שם השיעור', l.title); if (n && n.trim()) { l.title = n.trim(); await DB.put('lectures', l); renderLectures(); } });
-    btn('🗑️ מחק', async () => {
-      if (!confirm('למחוק את השיעור וההקלטה? אי אפשר לבטל.')) return;
+    btn('✏️ Rename', async () => { const n = prompt('Lesson name', l.title); if (n && n.trim()) { l.title = n.trim(); await DB.put('lectures', l); renderLectures(); } });
+    btn('🗑️ Delete', async () => {
+      if (!confirm('Delete this lesson and its recording? This cannot be undone.')) return;
       await DB.del('lectures', l.id); lec.view = 'list'; renderLectures();
     });
     sh.append(row, st);
@@ -2227,12 +2331,12 @@ function pickMime() {
   return (window.MediaRecorder && MediaRecorder.isTypeSupported) ? (c.find(t => MediaRecorder.isTypeSupported(t)) || '') : '';
 }
 async function startRecording() {
-  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('הדפדפן הזה לא תומך בהקלטה', 4000); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('This browser cannot record', 4000); return; }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { toast('אין גישה למיקרופון. אשר גישה בהגדרות ונסה שוב.', 5000); return; }
+  catch (e) { toast('No microphone access. Allow it in Settings and try again.', 5000); return; }
   const mime = pickMime();
-  const item = { id: uid(), notebookId: current.id, title: 'שיעור ' + new Date().toLocaleDateString('he-IL'),
+  const item = { id: uid(), notebookId: current.id, title: 'Lesson ' + new Date().toLocaleDateString('en-GB'),
                  created: Date.now(), duration: 0, parts: [], summary: '', mime };
   Object.assign(lec, { view: 'rec', stream, item, parts: item.parts, started: Date.now(), full: [], segIndex: 0, queue: Promise.resolve() });
   const full = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
@@ -2267,7 +2371,7 @@ function queueTranscribe(item, index, blob) {
       item.parts[index] = null;
       item.pendingAudio = item.pendingAudio || {};
       item.pendingAudio[index] = blob;          // kept so "transcribe missing parts" can retry
-      if (/מכסה|allowance/.test(String(e.message))) toast('נגמרה המכסה החינמית להיום. ההקלטה נשמרת, אפשר לתמלל אחר כך.', 5000);
+      if (/allowance/i.test(String(e.message))) toast('The free allowance for today is used up. The recording is saved; transcribe it later.', 5000);
     }
     await DB.put('lectures', item).catch(() => {});
     if (lec && lec.item === item && (lec.view === 'rec' || lec.view === 'detail')) renderLectures();
@@ -2288,7 +2392,7 @@ async function transcribeBlob(blob) {
   const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
   const pcm = (await off.startRendering()).getChannelData(0);
   let sum = 0; for (let i = 0; i < pcm.length; i += 4) sum += pcm[i] * pcm[i];
-  if (Math.sqrt(sum / (pcm.length / 4)) < 0.004) return '';   // silence: the model would invent words like "תודה רבה"
+  if (Math.sqrt(sum / (pcm.length / 4)) < 0.004) return '';   // silence: the model would invent words like "thank you"
   const wav = new DataView(new ArrayBuffer(44 + pcm.length * 2));
   const w = (o, str) => { for (let i = 0; i < str.length; i++) wav.setUint8(o + i, str.charCodeAt(i)); };
   w(0, 'RIFF'); wav.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
@@ -2300,20 +2404,20 @@ async function transcribeBlob(blob) {
   let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const res = await fetchT(NOVI_AI.replace('/generate', '/transcribe'), 100000, { method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ audio: 'data:audio/wav;base64,' + btoa(bin), language: 'he' }) });
+    body: JSON.stringify({ audio: 'data:audio/wav;base64,' + btoa(bin) }) });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 429) throw new Error('נגמרה המכסה החינמית להיום');
+  if (res.status === 429) throw new Error('The free allowance for today is used up');
   if (res.status === 502 && /No speech/i.test(data.error || '')) return '';
-  if (!res.ok) throw new Error(data.error || ('שגיאת תמלול ' + res.status));
+  if (!res.ok) throw new Error(data.error || ('Transcription error ' + res.status));
   const text = String(data.text || '').trim();
-  return /^(תודה רבה|תודה שצפיתם|תודה)[.!]?$/.test(text) ? '' : text;
+  return /^(תודה רבה|תודה שצפיתם|תודה|thank you( for watching)?|thanks( for watching)?)[.!]?$/i.test(text) ? '' : text;
 }
 async function stopRecording() {
   if (!lec || lec.view !== 'rec') return;
   const item = lec.item;
   clearTimeout(lec.segTimer); clearInterval(lec.tick);
   lec.view = 'saving';
-  lSheet().innerHTML = ''; lSheet().append(headerRow('שומר…', null, () => {}), el('div', 'muted', 'שומר את ההקלטה ומסיים לתמלל…'));
+  lSheet().innerHTML = ''; lSheet().append(headerRow('Saving…', null, () => {}), el('div', 'muted', 'Saving the recording and finishing the transcript…'));
   const fullDone = new Promise(res => { lec.fullRec.onstop = res; });
   try { lec.segRec.stop(); } catch (e) {}
   try { lec.fullRec.stop(); } catch (e) {}
@@ -2324,31 +2428,31 @@ async function stopRecording() {
   item.audio = new Blob(lec.full, { type: lec.fullRec.mimeType || item.mime || 'audio/mp4' });
   await DB.put('lectures', item);
   await lec.queue.catch(() => {});
-  lec.view = 'detail'; lec.item = item; lec.status = 'נשמר ✓';
+  lec.view = 'detail'; lec.item = item; lec.status = 'Saved ✓';
   renderLectures();
 }
 async function retranscribe(l) {
   const pend = l.pendingAudio || {};
   const idx = Object.keys(pend);
-  if (!idx.length) { lec.status = 'אין חלקים שמורים לתמלול חוזר.'; renderLectures(); return; }
-  lec.status = 'מתמלל…'; renderLectures();
+  if (!idx.length) { lec.status = 'No saved parts to transcribe again.'; renderLectures(); return; }
+  lec.status = 'Transcribing…'; renderLectures();
   for (const i of idx) {
     try { l.parts[i] = await transcribeBlob(pend[i]); delete pend[i]; }
-    catch (e) { lec.status = 'לא הצלחתי: ' + e.message; break; }
+    catch (e) { lec.status = 'Failed: ' + e.message; break; }
   }
-  await DB.put('lectures', l); if (lec && lec.item === l) { if (!lec.status.startsWith('לא')) lec.status = 'עודכן ✓'; renderLectures(); }
+  await DB.put('lectures', l); if (lec && lec.item === l) { if (!lec.status.startsWith('Failed')) lec.status = 'Updated ✓'; renderLectures(); }
 }
 async function summarizeLecture(l) {
-  lec.status = '✨ מסכם את השיעור…'; renderLectures();
+  lec.status = '✨ Summarizing the lesson…'; renderLectures();
   try {
     const text = lectureText(l).slice(0, 60000);
-    const out = await askAI([], 'זה תמלול אוטומטי של שיעור (יכולות להיות בו טעויות תמלול). כתוב סיכום לתלמיד בעברית:\n' +
-      '1. נושא השיעור במשפט אחד.\n2. הנקודות החשובות (5-10 נקודות, כל אחת בשורה שמתחילה ב-•).\n' +
-      '3. מושגים והגדרות שכדאי לזכור.\n4. מה כדאי לחזור עליו לפני מבחן.\nאל תמציא דברים שלא נאמרו.\n\nהתמלול:\n' + text, 1800);
+    const out = await askAI([], 'This is an automatic transcript of a lesson (it may contain transcription mistakes). Write a summary for the student, in the language of the lesson:\n' +
+      '1. The topic of the lesson in one sentence.\n2. The key points (5-10, each on a line starting with •).\n' +
+      '3. Terms and definitions to remember.\n4. What to review before a test.\nDo not invent anything that was not said.\n\nTranscript:\n' + text, 1800);
     l.summary = cleanAnswer(out);
     await DB.put('lectures', l);
-    lec.status = 'הסיכום מוכן ✓';
-  } catch (e) { lec.status = 'לא הצלחתי לסכם: ' + String(e.message).slice(0, 200); }
+    lec.status = 'Summary ready ✓';
+  } catch (e) { lec.status = 'Could not summarize: ' + String(e.message).slice(0, 200); }
   if (lec && lec.item === l) renderLectures();
 }
 async function addSummaryToPage(l) {
@@ -2359,21 +2463,21 @@ async function addSummaryToPage(l) {
   const s = { t: 'text', id: uid(), text: wrapText(body, size, maxW), x: 50, y: 50, size, c: '#1b2235' };
   const b = textBox(s); s.x = Math.max(20, W - 50 - (b[2] - b[0])); s.b = textBox(s);
   p.strokes.push(s); renderPage(p); scheduleSave(p);
-  closeLectures(); toast('הסיכום נוסף בעמוד חדש ✓');
+  closeLectures(); toast('Summary added on a new page ✓');
 }
 async function cardsFromLecture(l) {
-  lec.status = '🃏 יוצר כרטיסיות…'; renderLectures();
+  lec.status = '🃏 Making flashcards…'; renderLectures();
   try {
-    const raw = await askAI([], 'זה תמלול של שיעור. ' + STUDY_PROMPT(10).replace(/^These images are pages[^.]*\./, '') +
-      '\n\nהתמלול:\n' + lectureText(l).slice(0, 40000), 4000);
+    const raw = await askAI([], 'This is a lesson transcript. ' + STUDY_PROMPT(10).replace(/^These images are pages[^.]*\./, '') +
+      '\n\nTranscript:\n' + lectureText(l).slice(0, 40000), 4000);
     const cards = parseCards(raw);
-    if (!cards.length) throw new Error('לא נוצרו כרטיסיות');
+    if (!cards.length) throw new Error('No flashcards were created');
     if (!current.decks) current.decks = [];
-    const deck = { id: uid(), name: 'שיעור: ' + l.title, created: Date.now(), cards };
+    const deck = { id: uid(), name: 'Lesson: ' + l.title, created: Date.now(), cards };
     current.decks.push(deck);
     await DB.put('notebooks', current);
     closeLectures(); openStudy(); startCards(deck);
-  } catch (e) { lec.status = 'לא הצלחתי: ' + String(e.message).slice(0, 200); renderLectures(); }
+  } catch (e) { lec.status = 'Failed: ' + String(e.message).slice(0, 200); renderLectures(); }
 }
 
 /* ================= Study: flashcards & quiz ================= */
@@ -2403,7 +2507,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function headerRow(title, onBack, onClose) {
   const r = el('div', 'row'); r.style.marginTop = '0';
   const h = el('h2', 'grow', title);
-  const b = el('button', 'btn', onBack ? 'חזרה' : 'סגירה');
+  const b = el('button', 'btn', onBack ? 'Back' : 'Close');
   b.onclick = onBack || onClose || closeStudy;
   r.append(h, b);
   return r;
@@ -2418,17 +2522,17 @@ function renderStudy() {
 }
 
 function renderStudyHome(sh) {
-  sh.append(headerRow('כרטיסיות ובוחן'));
+  sh.append(headerRow('Flashcards & quiz'));
   // saved decks
   if (current.decks.length) {
-    sh.append(el('label', null, 'החפיסות שלך'));
+    sh.append(el('label', null, 'Your decks'));
     [...current.decks].reverse().forEach(d => {
       const row = el('div', 'deck');
-      row.append(el('div', 'dname', `${d.name} · ${d.cards.length} כרטיסיות`));
-      const c = el('button', null, 'כרטיסיות'); c.onclick = () => startCards(d);
-      const q = el('button', null, 'בוחן'); q.onclick = () => startQuiz(d);
+      row.append(el('div', 'dname', `${d.name} · ${d.cards.length} cards`));
+      const c = el('button', null, 'Cards'); c.onclick = () => startCards(d);
+      const q = el('button', null, 'Quiz'); q.onclick = () => startQuiz(d);
       const x = el('button', 'x', '✕'); x.onclick = async () => {
-        if (!confirm(`למחוק את "${d.name}"?`)) return;
+        if (!confirm(`Delete "${d.name}"?`)) return;
         current.decks = current.decks.filter(k => k !== d); await DB.put('notebooks', current); renderStudy();
       };
       row.append(c, q, x);
@@ -2436,7 +2540,7 @@ function renderStudyHome(sh) {
     });
   }
   // create new
-  sh.append(el('label', null, 'חפיסה חדשה — מאילו עמודים?'));
+  sh.append(el('label', null, 'New deck — from which pages?'));
   const chips = el('div', 'page-chips');
   pages.forEach((p, i) => {
     const b = el('button', study.pick.has(i) ? 'on' : '', String(i + 1));
@@ -2444,11 +2548,11 @@ function renderStudyHome(sh) {
     chips.append(b);
   });
   const quick = el('div', 'chips');
-  const all = el('button', null, 'כל המחברת'); all.onclick = () => { study.pick = new Set(pages.map((_, i) => i)); renderStudy(); };
-  const cur = el('button', null, 'רק העמוד הנוכחי'); cur.onclick = () => { study.pick = new Set([currentPageIndex()]); renderStudy(); };
+  const all = el('button', null, 'Whole notebook'); all.onclick = () => { study.pick = new Set(pages.map((_, i) => i)); renderStudy(); };
+  const cur = el('button', null, 'This page only'); cur.onclick = () => { study.pick = new Set([currentPageIndex()]); renderStudy(); };
   quick.append(cur, all);
   sh.append(chips, quick);
-  sh.append(el('label', null, 'כמה כרטיסיות?'));
+  sh.append(el('label', null, 'How many cards?'));
   const seg = el('div', 'seg');
   [5, 10, 15, 20].forEach(n => {
     const b = el('button', study.count === n ? 'active' : '', String(n));
@@ -2456,16 +2560,16 @@ function renderStudyHome(sh) {
     seg.append(b);
   });
   sh.append(seg);
-  const go = el('button', 'btn primary', '✨ צור כרטיסיות');
+  const go = el('button', 'btn primary', '✨ Make flashcards');
   go.style.marginTop = '12px';
   go.onclick = createDeck;
   sh.append(go);
-  sh.append(el('div', 'muted', 'הכרטיסיות נשמרות בתוך המחברת, אפשר לחזור אליהן ולעשות בוחן מתי שרוצים.'));
+  sh.append(el('div', 'muted', 'Flashcards are saved in the notebook. Come back to them and take a quiz any time.'));
 }
 
 function parseCards(text) {
   const m = text.match(/\[[\s\S]*\]/);
-  if (!m) throw new Error('התשובה לא הייתה בפורמט הנכון, נסה שוב');
+  if (!m) throw new Error('The answer was not in the right format, try again');
   const arr = JSON.parse(m[0]);
   return arr.filter(c => c && c.q && c.a).map(c => {
     let options = Array.isArray(c.options) ? c.options.map(String).slice(0, 4) : [];
@@ -2476,12 +2580,12 @@ function parseCards(text) {
 }
 async function createDeck() {
   let idx = [...study.pick].sort((a, b) => a - b).filter(i => pages[i] && pages[i].strokes.length);
-  if (!idx.length) { toast('העמודים שבחרת ריקים'); return; }
+  if (!idx.length) { toast('The pages you chose are empty'); return; }
   const maxPages = 4;
-  if (idx.length > maxPages) { toast(`אפשר עד ${maxPages} עמודים בפעם אחת, לקחתי את ${maxPages} הראשונים`, 3500); idx = idx.slice(0, maxPages); }
+  if (idx.length > maxPages) { toast(`Up to ${maxPages} pages at a time; I took the first ${maxPages}`, 3500); idx = idx.slice(0, maxPages); }
   const sh = sheet(); sh.innerHTML = '';
-  sh.append(headerRow('יוצר כרטיסיות…'));
-  const st = el('div', 'muted', 'קורא את העמודים ומכין שאלות. זה יכול לקחת כחצי דקה.');
+  sh.append(headerRow('Making flashcards…'));
+  const st = el('div', 'muted', 'Reading the pages and writing questions. This can take about half a minute.');
   sh.append(st);
   try {
     const images = [];
@@ -2491,16 +2595,16 @@ async function createDeck() {
     }
     const raw = await askAI(images, STUDY_PROMPT(study.count), 4000);
     const cards = parseCards(raw);
-    if (!cards.length) throw new Error('לא נוצרו כרטיסיות');
-    const deck = { id: uid(), name: idx.length === 1 ? `עמוד ${idx[0] + 1}` : `עמודים ${idx.map(i => i + 1).join(', ')}`, created: Date.now(), cards };
+    if (!cards.length) throw new Error('No flashcards were created');
+    const deck = { id: uid(), name: idx.length === 1 ? `Page ${idx[0] + 1}` : `Pages ${idx.map(i => i + 1).join(', ')}`, created: Date.now(), cards };
     current.decks.push(deck);
     await DB.put('notebooks', current);
     if (study) startCards(deck);
   } catch (e) {
     if (!study) return;
     const m = String(e && e.message || e);
-    st.textContent = /tainted|insecure|SecurityError/i.test(m) ? 'יש בעמודים תמונה מקושרת שאי אפשר לשלוח.' : 'לא הצלחתי: ' + m.slice(0, 300);
-    const back = el('button', 'btn', 'חזרה'); back.onclick = () => { study.view = 'home'; renderStudy(); };
+    st.textContent = /tainted|insecure|SecurityError/i.test(m) ? 'The pages have a linked image that cannot be sent.' : 'Failed: ' + m.slice(0, 300);
+    const back = el('button', 'btn', 'Back'); back.onclick = () => { study.view = 'home'; renderStudy(); };
     sh.append(back);
   }
 }
@@ -2515,18 +2619,18 @@ function renderCards(sh) {
   sh.append(prog);
   const card = el('div', 'flash' + (study.flipped ? ' flipped' : ''));
   const inner = el('div', 'flash-inner');
-  const f = el('div', 'face front'); f.append(el('small', null, 'שאלה · לחץ כדי להפוך')); f.append(document.createTextNode(c.q));
-  const b = el('div', 'face back'); b.append(el('small', null, 'תשובה')); b.append(document.createTextNode(c.a));
+  const f = el('div', 'face front'); f.append(el('small', null, 'Question · tap to flip')); f.append(document.createTextNode(c.q));
+  const b = el('div', 'face back'); b.append(el('small', null, 'Answer')); b.append(document.createTextNode(c.a));
   inner.append(f, b); card.append(inner);
   card.onclick = () => { study.flipped = !study.flipped; card.classList.toggle('flipped', study.flipped); };
   sh.append(card);
   const nav = el('div', 'nav');
-  const prev = el('button', 'btn', '→ הקודם'); prev.disabled = study.i === 0;
+  const prev = el('button', 'btn', '← Previous'); prev.disabled = study.i === 0;
   prev.onclick = () => { study.i--; study.flipped = false; renderStudy(); };
-  const next = el('button', 'btn primary', study.i === cards.length - 1 ? 'לבוחן ✓' : 'הבא ←');
+  const next = el('button', 'btn primary', study.i === cards.length - 1 ? 'Quiz ✓' : 'Next →');
   next.onclick = () => { if (study.i === cards.length - 1) startQuiz(study.deck); else { study.i++; study.flipped = false; renderStudy(); } };
   const cnt = el('div', 'count', `${study.i + 1} / ${cards.length}`);
-  const mix = el('button', 'btn', 'ערבוב'); mix.onclick = () => { study.order = shuffle(study.deck.cards); study.i = 0; study.flipped = false; renderStudy(); };
+  const mix = el('button', 'btn', 'Shuffle'); mix.onclick = () => { study.order = shuffle(study.deck.cards); study.i = 0; study.flipped = false; renderStudy(); };
   nav.append(prev, cnt, next);
   sh.append(nav);
   const nav2 = el('div', 'nav'); nav2.append(mix); sh.append(nav2);
@@ -2536,10 +2640,10 @@ function renderCards(sh) {
 function startQuiz(deck) { study.view = 'quiz'; study.deck = deck; study.order = shuffle(deck.cards); study.i = 0; study.answers = []; study.picked = null; renderStudy(); }
 function renderQuiz(sh) {
   const cards = study.order, c = cards[study.i];
-  sh.append(headerRow('בוחן · ' + study.deck.name, () => { study.view = 'home'; renderStudy(); }));
+  sh.append(headerRow('Quiz · ' + study.deck.name, () => { study.view = 'home'; renderStudy(); }));
   const prog = el('div', 'bar-prog'); const fill = el('div'); fill.style.width = (study.i / cards.length * 100) + '%'; prog.append(fill);
   sh.append(prog);
-  sh.append(el('div', 'muted', `שאלה ${study.i + 1} מתוך ${cards.length}`));
+  sh.append(el('div', 'muted', `Question ${study.i + 1} of ${cards.length}`));
   sh.append(el('div', 'q-text', c.q));
   const opts = el('div', 'opts');
   c.options.forEach((o, k) => {
@@ -2559,8 +2663,8 @@ function renderQuiz(sh) {
   sh.append(opts);
   if (study.picked != null) {
     const ok = study.picked === c.correct;
-    sh.append(el('div', 'muted', ok ? '✓ נכון!' : `✗ התשובה הנכונה: ${c.options[c.correct]}`));
-    const next = el('button', 'btn primary', study.i === cards.length - 1 ? 'לתוצאות' : 'הבא ←');
+    sh.append(el('div', 'muted', ok ? '✓ Correct!' : `✗ Correct answer: ${c.options[c.correct]}`));
+    const next = el('button', 'btn primary', study.i === cards.length - 1 ? 'Results' : 'Next →');
     next.onclick = () => {
       if (study.i === cards.length - 1) { study.view = 'result'; }
       else { study.i++; study.picked = null; }
@@ -2571,12 +2675,12 @@ function renderQuiz(sh) {
 }
 function renderResult(sh) {
   const good = study.answers.filter(a => a.ok).length, total = study.answers.length;
-  sh.append(headerRow('תוצאות', () => { study.view = 'home'; renderStudy(); }));
+  sh.append(headerRow('Results', () => { study.view = 'home'; renderStudy(); }));
   sh.append(el('div', 'score', `${good} / ${total}`));
-  sh.append(el('div', 'muted', good === total ? 'מושלם! 🎉' : good / total >= 0.7 ? 'יפה מאוד!' : 'כדאי לעבור שוב על הכרטיסיות'));
+  sh.append(el('div', 'muted', good === total ? 'Perfect! 🎉' : good / total >= 0.7 ? 'Very good!' : 'Worth going over the cards again'));
   const wrong = study.answers.filter(a => !a.ok);
   if (wrong.length) {
-    sh.append(el('label', null, 'טעויות'));
+    sh.append(el('label', null, 'Mistakes'));
     wrong.forEach(w => {
       const d = el('div', 'deck');
       d.append(el('div', 'dname', `${w.card.q}\n← ${w.card.a}`));
@@ -2585,11 +2689,11 @@ function renderResult(sh) {
     });
   }
   const row = el('div', 'nav');
-  const again = el('button', 'btn primary', 'בוחן שוב'); again.onclick = () => startQuiz(study.deck);
-  const onlyWrong = el('button', 'btn', 'רק הטעויות');
+  const again = el('button', 'btn primary', 'Quiz again'); again.onclick = () => startQuiz(study.deck);
+  const onlyWrong = el('button', 'btn', 'Only mistakes');
   onlyWrong.disabled = !wrong.length;
   onlyWrong.onclick = () => { study.view = 'quiz'; study.order = shuffle(wrong.map(w => w.card)); study.i = 0; study.answers = []; study.picked = null; renderStudy(); };
-  const cards = el('button', 'btn', 'כרטיסיות'); cards.onclick = () => startCards(study.deck);
+  const cards = el('button', 'btn', 'Cards'); cards.onclick = () => startCards(study.deck);
   row.append(again, onlyWrong, cards);
   sh.append(row);
 }
@@ -2620,12 +2724,12 @@ async function renderPageImage(p, scale, type) {
 async function exportPage() {
   const i = currentPageIndex();
   const c = await renderPageImage(pages[i], 2);
-  try { c.toBlob(b => b ? shareOrDownload(b, `${current.name}-${i + 1}.png`) : toast('לא ניתן לייצא עמוד עם תמונה מקושרת'), 'image/png'); }
-  catch (e) { toast('לא ניתן לייצא עמוד עם תמונה מקושרת'); }
+  try { c.toBlob(b => b ? shareOrDownload(b, `${current.name}-${i + 1}.png`) : toast('A page with a linked image cannot be exported'), 'image/png'); }
+  catch (e) { toast('A page with a linked image cannot be exported'); }
 }
 async function printNotebook() {
   flushSaves();
-  toast('מכין את המחברת…');
+  toast('Preparing the notebook…');
   const area = $('printArea');
   area.innerHTML = '';
   for (const p of pages) {
@@ -2635,13 +2739,13 @@ async function printNotebook() {
     area.appendChild(img);
   }
   await Promise.all([...area.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
-  toast('בחלון ההדפסה: שיתוף ← שמירה לקבצים כדי לקבל PDF', 4000);
+  toast('In the print window: Share → Save to Files to get a PDF', 4000);
   setTimeout(() => { window.print(); setTimeout(() => { area.innerHTML = ''; }, 1500); }, 300);
 }
 async function exportBackup() {
   flushSaves();
   const data = { app: 'novi', v: 1, date: Date.now(), notebooks: await DB.all('notebooks'), pages: await DB.all('pages') };
-  if (data.notebooks.some(n => n.kind === 'book')) toast('שים לב: קבצי ה-PDF של הספרים לא נכנסים לגיבוי, רק מה שכתבת עליהם', 4500);
+  if (data.notebooks.some(n => n.kind === 'book')) toast('Note: book PDF files are not in the backup, only what you wrote on them', 4500);
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   shareOrDownload(blob, `notebook-backup-${new Date().toISOString().slice(0, 10)}.json`);
 }
@@ -2653,8 +2757,8 @@ async function importBackup(file) {
     for (const n of data.notebooks) await DB.put('notebooks', n);
     notebooks = await DB.all('notebooks');
     renderLibrary();
-    toast(`שוחזרו ${data.notebooks.length} מחברות`);
-  } catch (e) { toast('קובץ גיבוי לא תקין'); }
+    toast(`Restored ${data.notebooks.length} notebooks`);
+  } catch (e) { toast('Invalid backup file'); }
 }
 $('backupBtn').onclick = exportBackup;
 $('importBtn').onclick = () => $('importFile').click();
@@ -2682,7 +2786,7 @@ function makeIcon(size) {
 function setupPWA() {
   const big = new URL('icon-512.png', location.href).href;
   try {
-    const manifest = { name: 'המחברות שלי', short_name: 'מחברות', display: 'standalone', orientation: 'any',
+    const manifest = { name: 'My Notebooks', short_name: 'Notebooks', display: 'standalone', orientation: 'any',
       background_color: '#f4f6fa', theme_color: '#f4f6fa', start_url: location.href.split('#')[0],
       icons: [{ src: big, sizes: '512x512', type: 'image/png' }] };
     const link = document.createElement('link');
@@ -2710,9 +2814,9 @@ async function boot() {
     if (current) rerenderVisible();
   }).catch(() => {});
   try { await DB.open(); }
-  catch (e) { document.body.innerHTML = '<p style="padding:40px">הדפדפן חוסם שמירה. נסה לפתוח שלא במצב פרטי.</p>'; return; }
+  catch (e) { document.body.innerHTML = '<p style="padding:40px">The browser blocks saving. Try again outside Private Browsing.</p>'; return; }
   notebooks = await DB.all('notebooks');
-  if (!notebooks.length) await createNotebook({ name: 'המחברת הראשונה שלי', cover: '#2a5f8f', template: 'lined', paper: 'white' });
+  if (!notebooks.length) await createNotebook({ name: 'My first notebook', cover: '#2a5f8f', template: 'lined', paper: 'white' });
   renderLibrary();
   updateToolbar();
 }
