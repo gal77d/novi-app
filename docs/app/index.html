@@ -416,7 +416,7 @@
 (() => {
 'use strict';
 
-const VERSION = '1.6';
+const VERSION = '1.7';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -2331,13 +2331,13 @@ $('teacherModal').addEventListener('pointerdown', e => { if (e.target.id === 'te
 function renderTeacher() {
   const sh = tSheet(); sh.innerHTML = '';
   sh.append(headerRow('🧑‍🏫 Teacher', null, closeTeacher));
-  if (teacher.b64) {
+  if (teacher.b64 && !teacher.photo) {
     const im = el('img', 'tch-img'); im.src = 'data:image/jpeg;base64,' + teacher.b64; sh.append(im);
   }
   const chat = el('div', 'chat');
   if (!teacher.msgs.length) chat.append(el('div', 'muted', teacher.lecture ? (teacher.docMode ? 'Ask anything about your document.' : 'Ask anything about the recorded lesson.') : teacher.b64
     ? 'Asking the teacher about the part you selected…'
-    : 'Ask anything: history, science, languages, math… To ask about something in your notebook, circle it with the lasso and tap "Teacher". You can also ask for a picture.'));
+    : 'Ask anything: history, science, languages, math… Tap 📷 to send a photo of a question or a page and the teacher will read it and answer. To ask about something in your notebook, circle it with the lasso and tap "Teacher".'));
   teacher.msgs.forEach(m => {
     if (m.hidden) return;
     const b = el('div', 'msg ' + (m.me ? 'me' : 'ai') + (m.wait ? ' wait' : ''), m.text);
@@ -2376,7 +2376,21 @@ function renderTeacher() {
   const go = () => { const v = ta.value.trim(); if (v) teacherAsk(v); };
   send.onclick = go;
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
-  row.append(ta, send);
+  const cam = el('button', 'btn', '📷');
+  cam.title = 'Send a photo to the teacher';
+  cam.onclick = () => {
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+    f.onchange = async () => {
+      const file = f.files && f.files[0]; if (!file) return;
+      try {
+        const b64 = await photoToB64(file);
+        teacher.b64 = b64; teacher.photo = true;
+        teacherAsk(ta.value.trim() || 'Read what is written in this photo and answer it. If it is a question or exercise, solve it step by step.', false, 'data:image/jpeg;base64,' + b64);
+      } catch (e) { toast('Could not open this photo. Try another one.', 4000); }
+    };
+    f.click();
+  };
+  row.append(cam, ta, send);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR) {
     const mic = el('button', 'btn', '🎤');
@@ -2397,9 +2411,23 @@ function renderTeacher() {
   chat.scrollTop = chat.scrollHeight;
   if (!teacher.busy) setTimeout(() => ta.focus(), 50);
 }
-async function teacherAsk(question, hidden) {
+// A photo from the camera or library → JPEG base64 (max 2000px), so the AI can read it.
+function photoToB64(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), i = new Image();
+    i.onload = () => {
+      const k = Math.min(1, 2000 / Math.max(i.width, i.height));
+      const c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    i.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    i.src = url;
+  });
+}
+async function teacherAsk(question, hidden, img) {
   if (!teacher || teacher.busy) return;
-  teacher.msgs.push({ me: true, text: question, hidden });
+  teacher.msgs.push({ me: true, text: img ? '📷 ' + question : question, hidden, img });
   const wait = { me: false, text: 'Thinking…', wait: true };
   teacher.msgs.push(wait);
   teacher.busy = true; renderTeacher();
@@ -2407,17 +2435,18 @@ async function teacherAsk(question, hidden) {
   try {
     const history = t.msgs.filter(m => !m.wait).slice(-12, -1)
       .map(m => (m.me ? 'Student: ' : 'Teacher: ') + m.text).join('\n');
-    const prompt = (t.b64 ? 'The student selected the part shown in the image in their notebook and is asking about it.\n' : '') +
+    const prompt = (t.photo ? 'The student sent the attached photo (a page, worksheet, book or board). First read carefully everything written in it (printed or handwritten, any language), then answer the student\'s message about it. If it contains questions or exercises, answer/solve them.\n'
+      : t.b64 ? 'The student selected the part shown in the image in their notebook and is asking about it.\n' : '') +
       (t.lecture ? (t.docMode ? 'This is the student\'s document:\n' : 'This is a transcript of a lesson the student recorded (it may contain transcription mistakes):\n') + t.lecture.slice(0, 40000) + '\n\n' : '') +
       (history ? 'Conversation so far:\n' + history + '\n\n' : '') +
       'The student\'s new message: ' + question + '\n\n' +
-      'Answer as a teacher: clear, accurate and short (up to 8 sentences), in the same language as the student\'s message. If there is a calculation, put one step per line. ' +
+      'Answer as a teacher: clear, accurate and short (up to ' + (t.photo ? 14 : 8) + ' sentences), in the same language as the student\'s message. If there is a calculation, put one step per line. ' +
       'If a picture or diagram would really help (or the student asks for one), add one last line exactly like: IMAGE: <short English image search query>';
     let text = cleanAnswer(await askAI(t.b64 ? [t.b64] : [], prompt, 1200));
     const im = text.match(/\n?\s*IMAGE\s*[:：]\s*(.+)\s*$/i);
     let imageQ = null;
     if (im) { imageQ = im[1].trim(); text = text.slice(0, im.index).trim(); }
-    if (!imageQ && /\b(picture|image|photo|diagram|draw|show me)\b|תמונה|ציור|שרטוט|תראה לי/i.test(question)) imageQ = question;
+    if (!imageQ && !img && /\b(picture|image|photo|diagram|draw|show me)\b|תמונה|ציור|שרטוט|תראה לי/i.test(question)) imageQ = question;
     wait.text = text || 'No answer came back, try again.';
     if (imageQ) wait.imageQ = imageQ;
     if (text && settings.teacherWrites && current && pages.length) {
