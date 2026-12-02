@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Novi">
+<meta name="apple-mobile-web-app-title" content="מחברות">
 <meta name="theme-color" content="#f4f6fa">
-<title>Novi</title>
+<title>המחברות שלי</title>
 <link rel="apple-touch-icon" id="appleIcon" href="icon-180.png">
 <link rel="icon" id="favIcon" href="icon-180.png">
 <style>
@@ -182,8 +182,7 @@
 <!-- ===== Library ===== -->
 <section id="library">
   <div class="lib-head">
-    <img src="novi-mascot.png" alt="" style="width:58px;height:58px;object-fit:contain">
-    <h1>Novi <span style="font-weight:500;color:var(--muted);font-size:22px">המחברות שלי</span></h1>
+    <h1>המחברות שלי</h1>
     <button class="btn primary" id="bookBtn">+ ספר (PDF)</button>
     <input type="file" id="bookFile" accept="application/pdf,.pdf" class="hidden">
     <button class="btn" id="importBtn">שחזור</button>
@@ -318,7 +317,7 @@
 (() => {
 'use strict';
 
-const VERSION = 'Novi web 1.1';
+const VERSION = '1.2';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -1779,7 +1778,7 @@ $('photoFile').onchange = $('cameraFile').onchange = async e => {
 };
 
 /* ================= AI answers ================= */
-/* AI comes from Novi's own free server (Cloudflare Workers AI).
+/* AI comes from the app's own free server (Cloudflare Workers AI).
    No API key and no sign-in: there is nothing secret in this file. */
 const NOVI_AI = 'https://novi-ai.gal-shenkar.workers.dev/v1/generate';
 delete settings.ai; try { localStorage.removeItem('novi.session'); saveSettings(); } catch (e) {}   // old keys are not kept
@@ -1842,17 +1841,17 @@ async function oneImage(images) {
 async function askAI(images, prompt, maxTokens) {
   prompt = prompt || AI_PROMPT;
   const body = { prompt, max_tokens: maxTokens || 1200,
-    instructions: 'You are Novi, a helpful study assistant for a student notebook. Follow the request exactly.' };
+    instructions: 'You are a helpful study assistant for a student notebook. Follow the request exactly.' };
   if (images.length) body.image = await oneImage(images);
   let res;
   try {
     res = await fetchT(NOVI_AI, 100000, { method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body) });
-  } catch (e) { throw new Error('אין חיבור לשרת של Novi. בדוק אינטרנט ונסה שוב.'); }
+  } catch (e) { throw new Error('אין חיבור לשרת ה-AI. בדוק אינטרנט ונסה שוב.'); }
   const data = await res.json().catch(() => ({}));
   if (res.status === 429) throw new Error('נגמרה המכסה החינמית של ה-AI להיום. היא מתחדשת בשתיים בלילה.');
-  if (!res.ok || !data.text) throw new Error(data.error || ('Novi ' + res.status));
+  if (!res.ok || !data.text) throw new Error(data.error || ('שגיאת AI ' + res.status));
   return data.text;
 }
 function cleanAnswer(t) {
@@ -2213,7 +2212,7 @@ function makeIcon(size) {
 function setupPWA() {
   const big = new URL('icon-512.png', location.href).href;
   try {
-    const manifest = { name: 'Novi', short_name: 'Novi', display: 'standalone', orientation: 'any',
+    const manifest = { name: 'המחברות שלי', short_name: 'מחברות', display: 'standalone', orientation: 'any',
       background_color: '#f4f6fa', theme_color: '#f4f6fa', start_url: location.href.split('#')[0],
       icons: [{ src: big, sizes: '512x512', type: 'image/png' }] };
     const link = document.createElement('link');
