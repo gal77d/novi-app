@@ -416,7 +416,7 @@
 (() => {
 'use strict';
 
-const VERSION = '1.7';
+const VERSION = '1.7.1';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -720,6 +720,7 @@ async function saveDocNow() {
 }
 $('docPage').addEventListener('input', saveDocSoon);
 $('docBack').onclick = async () => {
+  dropFocus();
   await saveDocNow();
   $('docEditor').classList.add('hidden'); $('library').classList.remove('hidden');
   current = null; renderLibrary();
@@ -765,6 +766,7 @@ $('docAI').onmousedown = async e => {
 
 /* ================= Editor: open / close ================= */
 async function openNotebook(nb) {
+  dropFocus();
   if (nb.kind === 'doc') return openDoc(nb);
   current = nb;
   pages = [];
@@ -786,6 +788,7 @@ async function openNotebook(nb) {
 }
 
 function closeNotebook() {
+  dropFocus();
   flushSaves();
   if (observer) observer.disconnect();
   pages.forEach(p => { if (p.canvas) { p.canvas.width = 1; p.canvas.height = 1; } });
@@ -2308,6 +2311,20 @@ async function answerSelection() {
   } finally { aiBusy = false; }
 }
 
+// iPadOS shows its own floating undo/redo bar while a text box has focus and the Pencil is used.
+// Release the text box whenever the student touches something that is not a text field.
+function dropFocus() {
+  const a = document.activeElement;
+  if (a && a !== document.body && a.blur) a.blur();
+  try { window.getSelection().removeAllRanges(); } catch (e) {}
+}
+document.addEventListener('pointerdown', e => {
+  const t = e.target;
+  if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], #docPage')) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && (a.matches('input, textarea, select') || a.isContentEditable)) a.blur();
+}, true);
+
 /* ================= AI teacher (chat about a selection or anything) ================= */
 let teacher = null;   // { p, region, b64, img, msgs: [{me, text}], busy }
 const tSheet = () => $('teacherSheet');
@@ -2325,7 +2342,7 @@ function openTeacher(ctx) {
   renderTeacher();
   if (teacher.b64) teacherAsk('What does this say? Explain it simply, and if it is a question, help me understand how to solve it.', true);
 }
-function closeTeacher() { $('teacherModal').classList.add('hidden'); teacher = null; }
+function closeTeacher() { dropFocus(); $('teacherModal').classList.add('hidden'); teacher = null; }
 $('teacherBtn').onclick = () => openTeacher(null);
 $('teacherModal').addEventListener('pointerdown', e => { if (e.target.id === 'teacherModal') closeTeacher(); });
 function renderTeacher() {
@@ -2409,7 +2426,7 @@ function renderTeacher() {
   }
   sh.append(row);
   chat.scrollTop = chat.scrollHeight;
-  if (!teacher.busy) setTimeout(() => ta.focus(), 50);
+  if (!teacher.busy && !$('teacherModal').classList.contains('dock') && !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) setTimeout(() => ta.focus(), 50);
 }
 // A photo from the camera or library → JPEG base64 (max 2000px), so the AI can read it.
 function photoToB64(file) {
