@@ -1,4 +1,4 @@
-Novi 7.10.106 — Swift Playgrounds build fix
+Novi 7.10.107 — Swift Playgrounds build + free AI
 
 - FoundationModels (@Generable/@Guide macros) removed: Swift Playgrounds on iPad
   cannot build them. Sources/NoviFoundationModelsShim.swift stands in for the
@@ -10,3 +10,5 @@ Novi 7.10.106 — Swift Playgrounds build fix
   used when available; older iPads use the existing SFSpeechRecognizer path.
 - PKCanvasView.isDrawingEnabled (iPadOS 18+) is now only set on iPadOS 18+.
 - NoviStrokeSmoothing: PKStrokePoint threshold (iPadOS 26) only used on iPadOS 26.
+- AI now uses the free Novi server novi-ai.gal-shenkar.workers.dev (Cloudflare
+  Workers AI). No API key and no sign-in needed for AI or backup transcription.

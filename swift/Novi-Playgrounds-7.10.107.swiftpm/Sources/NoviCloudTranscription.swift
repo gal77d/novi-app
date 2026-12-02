@@ -8,13 +8,6 @@ enum NoviCloudTranscription {
     static func transcribe(url: URL) async throws -> String {
         let duration = try await AVURLAsset(url: url).load(.duration).seconds
         guard duration.isFinite, duration > 0 else { throw NoviCloudFailure(message: "The saved audio has no readable duration.") }
-        // Restore session through the same private-backend authentication flow.
-        if NoviHostedSessionStore.load()?.isUsable != true {
-            _ = await NoviHostedAuthClient.shared.restoreSessionProfile()
-        }
-        guard let session = NoviHostedSessionStore.load(), session.isUsable else {
-            throw NoviCloudFailure(message: "On-device speech is unavailable. Sign in to Novi for backup transcription; your recording is saved.")
-        }
         var transcript: [String] = []
         let count = Int(ceil(duration / 45))
         let cache = LectureRecorder.documentsURL.appendingPathComponent("SpeechBackup", isDirectory: true)
@@ -25,16 +18,14 @@ enum NoviCloudTranscription {
             let wav = try await Task.detached(priority: .utility) {
                 try pcmPart(url: url, start: start, duration: min(45, duration - start))
             }.value
-            var fingerprint = Data((session.userID ?? session.email).utf8)
-            fingerprint.append(wav)
-            let key = SHA256.hash(data: fingerprint).map { String(format: "%02x", $0) }.joined()
+            let key = SHA256.hash(data: wav).map { String(format: "%02x", $0) }.joined()
             let checkpoint = cache.appendingPathComponent(key + ".txt")
             if let text = try? String(contentsOf: checkpoint, encoding: .utf8), !text.isEmpty {
                 transcript.append(text); continue
             }
             var request = URLRequest(url: NoviCloudAI.endpoint.deletingLastPathComponent().appendingPathComponent("transcribe"))
             request.httpMethod = "POST"; request.timeoutInterval = 100
-            request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("ipad", forHTTPHeaderField: "X-Novi-App")
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: ["audio": "data:audio/wav;base64," + wav.base64EncodedString()])
             let (bytes, response) = try await URLSession.shared.data(for: request)

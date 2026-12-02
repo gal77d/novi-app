@@ -62,27 +62,14 @@ struct NoviHybridSession {
 
 @MainActor
 enum NoviCloudAI {
-    static let endpoint = URL(string: "https://novi-ai.inbarethan.workers.dev/v1/generate")!
+    // Free Novi AI server (Cloudflare Workers AI in Gal's account). No API key and no sign-in.
+    static let endpoint = URL(string: "https://novi-ai.gal-shenkar.workers.dev/v1/generate")!
     static var isConfigured: Bool { true }
     private struct Reply: Decodable { let text: String?; let error: String? }
-    private static var refreshTask: Task<Void, Never>?
     private static var cache: [String: String] = [:]
-    private static var cacheUser = ""
 
     static func request(task: NoviAITask, instructions: String, prompt: String, schemaName: String?, imageJPEG: Data? = nil) async throws -> String {
         try Task.checkCancellation()
-        if NoviHostedSessionStore.load()?.isUsable != true {
-            if refreshTask == nil {
-                refreshTask = Task { _ = await NoviHostedAuthClient.shared.restoreSessionProfile() }
-            }
-            await refreshTask?.value
-            refreshTask = nil
-        }
-        guard let session = NoviHostedSessionStore.load(), session.isUsable else {
-            throw NoviCloudFailure(message: "Sign in to Novi to use cloud AI. Your saved material is unchanged.")
-        }
-        let user = session.userID ?? session.email
-        if cacheUser != user { cache.removeAll(); cacheUser = user }
         var body: [String: Any] = ["task": task.rawValue, "instructions": instructions,
                                    "prompt": prompt, "schema": schemaName ?? "text"]
         if let imageJPEG {
@@ -97,7 +84,7 @@ enum NoviCloudAI {
         request.httpMethod = "POST"
         request.timeoutInterval = 100
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("ipad", forHTTPHeaderField: "X-Novi-App")
         request.httpBody = data
         do {
             let (bytes, response) = try await URLSession.shared.data(for: request)
