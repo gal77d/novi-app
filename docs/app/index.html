@@ -243,7 +243,6 @@
   <button id="mPageType"><span>סוג הדף הזה (חלק / שורות…)</span><span>▦</span></button>
   <button id="mSettings"><span>הגדרות מחברת</span><span>⚙︎</span></button>
   <button id="mExport"><span>ייצוא העמוד כתמונה</span><span>⤴︎</span></button>
-  <button id="mAI"><span>חשבון Novi (AI)</span><span>✨</span></button>
   <button id="mPrint"><span>שמירת כל המחברת כ-PDF</span><span>⎙</span></button>
   <button id="mZoom"><span>איפוס זום</span><span>⤢</span></button>
   <hr>
@@ -298,14 +297,6 @@
   <div class="sheet study" id="studySheet"></div>
 </div>
 
-<!-- ===== AI settings ===== -->
-<div id="aiModal" class="modal hidden">
-  <div class="sheet">
-    <h2>חשבון Novi ✨</h2>
-    <div class="muted">תשובות AI וכרטיסיות עובדות דרך השרת של Novi, בלי מפתח API. מתחברים פעם אחת עם קוד שנשלח למייל.</div>
-    <div id="aiBody" style="display:flex;flex-direction:column;gap:10px"></div>
-  </div>
-</div>
 
 <!-- ===== Image search results ===== -->
 <div id="imgModal" class="modal hidden">
@@ -1050,7 +1041,6 @@ $('mPageType').onclick = () => { closeMenu(); openPagePicker('change', currentPa
 $('mSettings').onclick = () => { closeMenu(); openModal(current); };
 $('mExport').onclick = () => { closeMenu(); exportPage(); };
 $('mPrint').onclick = () => { closeMenu(); printNotebook(); };
-$('mAI').onclick = () => { closeMenu(); openAISettings(); };
 $('mZoom').onclick = () => { closeMenu(); zoom = 1; applySizes(); rerenderVisible(); };
 $('mClear').onclick = () => {
   closeMenu();
@@ -1789,102 +1779,10 @@ $('photoFile').onchange = $('cameraFile').onchange = async e => {
 };
 
 /* ================= AI answers ================= */
-/* Novi cloud: the server keeps the AI keys. The browser only holds the
-   user's own sign-in session. The publishable key below is public by design
-   (it only lets the app ask Supabase to send / check a sign-in code). */
-const NOVI = {
-  auth: 'https://mbgkvtcrpxbnmvqrwgqc.supabase.co',
-  key: 'sb_publishable_gvzBPct-qUG5359K4uxFUg_NbncMWON',
-  ai: 'https://novi-ai.inbarethan.workers.dev/v1/generate'
-};
-const SESSION_KEY = 'novi.session';
-delete settings.ai; try { saveSettings(); } catch (e) {}   // old API keys are not kept
-const noviAuth = {
-  get() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } },
-  set(v) { try { v ? localStorage.setItem(SESSION_KEY, JSON.stringify(v)) : localStorage.removeItem(SESSION_KEY); } catch (e) {} },
-  signedIn() { const v = this.get(); return !!(v && v.refresh); },
-  async call(path, body, token) {
-    const res = await fetchT(NOVI.auth + path, 20000, {
-      method: 'POST',
-      headers: Object.assign({ 'content-type': 'application/json', apikey: NOVI.key },
-                             token ? { authorization: 'Bearer ' + token } : {}),
-      body: JSON.stringify(body || {})
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.msg || data.error_description || data.message || ('שגיאה ' + res.status));
-    return data;
-  },
-  save(d) {
-    if (!d.access_token || !d.refresh_token) throw new Error('ההתחברות לא הושלמה');
-    this.set({ access: d.access_token, refresh: d.refresh_token,
-               expires: Date.now() + (d.expires_in || 3600) * 1000,
-               email: (d.user && d.user.email) || (this.get() || {}).email || '' });
-  },
-  async sendCode(email) { await this.call('/auth/v1/otp', { email, create_user: true }); },
-  async verify(email, code) { this.save(await this.call('/auth/v1/verify', { email, token: code, type: 'email' })); },
-  async token() {
-    const v = this.get();
-    if (!v) return null;
-    if (Date.now() < v.expires - 60000) return v.access;
-    try { this.save(await this.call('/auth/v1/token?grant_type=refresh_token', { refresh_token: v.refresh })); }
-    catch (e) { this.set(null); return null; }
-    return this.get().access;
-  },
-  async signOut() {
-    const v = this.get();
-    if (v) this.call('/auth/v1/logout', {}, v.access).catch(() => {});
-    this.set(null);
-  }
-};
-let aiAfterSave = null, aiStep = { email: '', sent: false };
-function openAISettings(after) {
-  aiAfterSave = after || null;
-  aiStep = { email: (noviAuth.get() || {}).email || aiStep.email || '', sent: false };
-  renderAccount();
-  $('aiModal').classList.remove('hidden');
-}
-function closeAccount() { $('aiModal').classList.add('hidden'); aiAfterSave = null; }
-$('aiModal').addEventListener('pointerdown', e => { if (e.target.id === 'aiModal') closeAccount(); });
-function renderAccount(msg) {
-  const box = $('aiBody'); box.innerHTML = '';
-  const row = (...btns) => { const r = el('div', 'row'); r.append(el('span', 'grow'), ...btns); return r; };
-  const button = (text, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.onclick = fn; return b; };
-  const input = (id, ph, type) => { const i = document.createElement('input'); i.type = 'text'; i.id = id; i.placeholder = ph;
-    i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false; if (type) i.inputMode = type; return i; };
-  const status = el('div', 'muted', msg || '');
-  const s = noviAuth.get();
-  if (s && s.refresh) {
-    box.append(el('div', null, 'מחובר בתור ' + (s.email || 'משתמש Novi') + ' ✓'), status,
-      row(button('התנתקות', '', async () => { await noviAuth.signOut(); renderAccount('התנתקת.'); }),
-          button('סגור', 'primary', () => { const fn = aiAfterSave; closeAccount(); if (fn) fn(); })));
-    return;
-  }
-  if (!aiStep.sent) {
-    const mail = input('aiEmail', 'you@example.com', 'email'); mail.value = aiStep.email;
-    const send = button('שלח קוד', 'primary', async () => {
-      const email = mail.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'בדוק את כתובת המייל'; return; }
-      send.disabled = true; status.textContent = 'שולח…';
-      try { await noviAuth.sendCode(email); aiStep = { email, sent: true }; renderAccount('שלחתי קוד בן 6 ספרות ל-' + email); }
-      catch (e) { send.disabled = false; status.textContent = 'לא הצלחתי לשלוח: ' + e.message; }
-    });
-    box.append(el('label', null, 'מייל'), mail, status, row(button('ביטול', '', closeAccount), send));
-    setTimeout(() => mail.focus(), 50);
-    return;
-  }
-  const code = input('aiCode', '123456', 'numeric');
-  const go = button('התחבר', 'primary', async () => {
-    const c = code.value.replace(/\s/g, '');
-    if (!/^\d{6}$/.test(c)) { status.textContent = 'הקוד הוא 6 ספרות'; return; }
-    go.disabled = true; status.textContent = 'בודק…';
-    try { await noviAuth.verify(aiStep.email, c); const fn = aiAfterSave; aiAfterSave = null;
-          $('aiModal').classList.add('hidden'); toast('מחובר ל-Novi ✓'); if (fn) fn(); }
-    catch (e) { go.disabled = false; status.textContent = 'הקוד לא נכון או שפג תוקפו. ' + e.message; }
-  });
-  box.append(el('label', null, 'הקוד מהמייל'), code, status,
-    row(button('מייל אחר', '', () => { aiStep.sent = false; renderAccount(); }), go));
-  setTimeout(() => code.focus(), 50);
-}
+/* AI comes from Novi's own free server (Cloudflare Workers AI).
+   No API key and no sign-in: there is nothing secret in this file. */
+const NOVI_AI = 'https://novi-ai.gal-shenkar.workers.dev/v1/generate';
+delete settings.ai; try { localStorage.removeItem('novi.session'); saveSettings(); } catch (e) {}   // old keys are not kept
 
 // Step 1: read the question. Step 2: the app decides if it is a calculation, then asks for the right kind of answer.
 const AI_READ = 'Transcribe exactly the text written in this image (it may be handwritten, often Hebrew). ' +
@@ -1941,21 +1839,19 @@ async function oneImage(images) {
 }
 
 // images: array of base64 JPEGs. Returns the model's text.
-async function askAI(images, prompt) {
+async function askAI(images, prompt, maxTokens) {
   prompt = prompt || AI_PROMPT;
-  const token = await noviAuth.token();
-  if (!token) throw new Error('NOVI_SIGN_IN');
-  const body = { task: images.length ? 'complex' : 'small', schema: 'text', prompt,
+  const body = { prompt, max_tokens: maxTokens || 1200,
     instructions: 'You are Novi, a helpful study assistant for a student notebook. Follow the request exactly.' };
   if (images.length) body.image = await oneImage(images);
   let res;
   try {
-    res = await fetchT(NOVI.ai, 100000, { method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+    res = await fetchT(NOVI_AI, 100000, { method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body) });
   } catch (e) { throw new Error('אין חיבור לשרת של Novi. בדוק אינטרנט ונסה שוב.'); }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401) { noviAuth.set(null); throw new Error('NOVI_SIGN_IN'); }
+  if (res.status === 429) throw new Error('נגמרה המכסה החינמית של ה-AI להיום. היא מתחדשת בשתיים בלילה.');
   if (!res.ok || !data.text) throw new Error(data.error || ('Novi ' + res.status));
   return data.text;
 }
@@ -1979,7 +1875,6 @@ function wrapText(text, size, maxW) {
 let aiBusy = false;
 async function answerSelection() {
   if (!sel || aiBusy) return;
-  if (!noviAuth.signedIn()) { openAISettings(answerSelection); return; }
   const p = sel.p, region = selBox();
   if (!region) return;
   aiBusy = true;
@@ -2007,8 +1902,7 @@ async function answerSelection() {
     toast(`קראתי: "${q.slice(0, 80)}" ✓`, 4000);
   } catch (e) {
     const m = String(e && e.message || e);
-    if (m === 'NOVI_SIGN_IN') { toast('צריך להתחבר ל-Novi', 3000); openAISettings(answerSelection); }
-    else if (/tainted|insecure|SecurityError/i.test(m)) toast('יש באזור תמונה מקושרת שאי אפשר לשלוח. נסה בלי התמונה.', 4000);
+    if (/tainted|insecure|SecurityError/i.test(m)) toast('יש באזור תמונה מקושרת שאי אפשר לשלוח. נסה בלי התמונה.', 4000);
     else toast('לא הצלחתי לקבל תשובה: ' + m.slice(0, 300), 7000);
   } finally { aiBusy = false; }
 }
@@ -2112,7 +2006,6 @@ function parseCards(text) {
   });
 }
 async function createDeck() {
-  if (!noviAuth.signedIn()) { openAISettings(() => { $('studyModal').classList.remove('hidden'); createDeck(); }); $('studyModal').classList.add('hidden'); return; }
   let idx = [...study.pick].sort((a, b) => a - b).filter(i => pages[i] && pages[i].strokes.length);
   if (!idx.length) { toast('העמודים שבחרת ריקים'); return; }
   const maxPages = 4;
@@ -2137,7 +2030,7 @@ async function createDeck() {
   } catch (e) {
     if (!study) return;
     const m = String(e && e.message || e);
-    st.textContent = m === 'NOVI_SIGN_IN' ? 'צריך להתחבר ל-Novi (תפריט ← חשבון Novi).' : /tainted|insecure|SecurityError/i.test(m) ? 'יש בעמודים תמונה מקושרת שאי אפשר לשלוח.' : 'לא הצלחתי: ' + m.slice(0, 300);
+    st.textContent = /tainted|insecure|SecurityError/i.test(m) ? 'יש בעמודים תמונה מקושרת שאי אפשר לשלוח.' : 'לא הצלחתי: ' + m.slice(0, 300);
     const back = el('button', 'btn', 'חזרה'); back.onclick = () => { study.view = 'home'; renderStudy(); };
     sh.append(back);
   }

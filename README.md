@@ -18,12 +18,13 @@ docs/            ← GitHub Pages (Settings → Pages → Branch: main, folder: 
 
 Swift Playgrounds version (7.10.106, runs on iPadOS 18+): `swift/Novi-Playgrounds-7.10.106.swiftpm`
 
-## AI (no API key in the browser)
-The web app signs in with a 6-digit email code (Supabase) and sends AI requests to
-the Novi cloud server (`backend/novi-ai`, Cloudflare Worker). The OpenAI key lives
-only in the Worker's secrets. The Supabase *publishable* key in the app is public by design.
+## AI (free, no API key)
+The web app sends AI requests to `https://novi-ai.gal-shenkar.workers.dev`, a Cloudflare
+Worker in Gal's own account (`backend/novi-ai-free/worker.js`). It uses Cloudflare
+Workers AI through the Worker's `AI` binding, so there is no API key anywhere.
+Free plan: 10,000 Neurons a day; above that, requests fail until 00:00 UTC (no charge).
+The Worker only accepts browser requests from https://gal77d.github.io.
 
-`backend/novi-ai/deploy.mjs` is the single-file Worker: paste it into
-Cloudflare → Workers → novi-ai → Edit code → Deploy. It allows browser requests
-only from https://gal77d.github.io.
+`backend/novi-ai` is the older server from another Cloudflare account (OpenAI + Supabase);
+the web app no longer uses it.
 Earlier Swift versions are in this repo's git history.
