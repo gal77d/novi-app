@@ -16,7 +16,7 @@ docs/            ← GitHub Pages (Settings → Pages → Branch: main, folder: 
     └── icon-*.png, novi-mascot.png
 ```
 
-Swift Playgrounds version (7.10.106, runs on iPadOS 18+): `swift/Novi-Playgrounds-7.10.106.swiftpm`
+Swift Playgrounds version (7.10.107, runs on iPadOS 18+, free AI): `swift/Novi-Playgrounds-7.10.107.swiftpm`
 
 ## AI (free, no API key)
 The web app sends AI requests to `https://novi-ai.gal-shenkar.workers.dev`, a Cloudflare

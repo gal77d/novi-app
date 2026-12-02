@@ -21,7 +21,7 @@ enum NoviAI {
     }
 
     static var availabilityDescription: String {
-        if NoviCloudAI.isConfigured { return "Novi uses on-device AI for suitable tasks and cloud AI when needed. Cloud requests require an internet connection and Novi sign-in." }
+        if NoviCloudAI.isConfigured { return "Novi uses on-device AI for suitable tasks and cloud AI when needed. Cloud requests use Novi's free AI server and need an internet connection." }
         let model = SystemLanguageModel.default
         switch model.availability {
         case .available:
