@@ -162,6 +162,12 @@
   .opts button{padding:14px 16px;border-radius:12px;border:2px solid var(--line);text-align:right;font-size:17px;font-weight:600;background:#fff}
   .opts button.right{border-color:#2a9d6a;background:#e8f7ef}
   .opts button.wrong{border-color:var(--danger);background:#fdecec}
+  @font-face{font-family:"Hand";src:url("fonts/hand.woff2") format("woff2");font-display:swap}
+  #teacherModal.dock{align-items:flex-end;background:transparent;pointer-events:none;padding:12px}
+  #teacherModal.dock .sheet{pointer-events:auto;max-height:46vh;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+  #teacherModal.dock .chat{max-height:18vh;min-height:60px}
+  #teacherModal.dock .tch-img{max-height:64px}
+  .chips .on{background:#7b3fc4;color:#fff}
   .chat{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:120px;max-height:52vh;padding:4px}
   .msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.55;font-size:16px}
   .msg.me{align-self:flex-start;background:var(--accent);color:#fff}
@@ -346,7 +352,7 @@
 (() => {
 'use strict';
 
-const VERSION = '1.3';
+const VERSION = '1.4';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -370,7 +376,7 @@ const hasHebrew = s => /[֐-׿]/.test(s);
 /* ================= Settings ================= */
 const settings = Object.assign({
   tool: 'pen', penColor: '#1b1b1f', hlColor: '#ffe600',
-  penSize: 3, hlSize: 22, eraserSize: 18, textSize: 40, pencilOnly: true
+  penSize: 3, hlSize: 22, eraserSize: 18, textSize: 40, pencilOnly: true, teacherWrites: true
 }, (() => { try { return JSON.parse(localStorage.getItem('novi-settings')) || {}; } catch (e) { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch (e) {} };
 
@@ -809,7 +815,9 @@ function drawImageItem(ctx, s) {
 
 /* --- text --- */
 const mctx = document.createElement('canvas').getContext('2d');
-const textFont = s => `500 ${s.size}px -apple-system, "SF Pro Text", "Segoe UI", Arial, sans-serif`;
+const textFont = s => s.f === 'hand'
+  ? `${s.size}px "Hand", "Noteworthy", "Chalkboard SE", -apple-system, sans-serif`
+  : `500 ${s.size}px -apple-system, "SF Pro Text", "Segoe UI", Arial, sans-serif`;
 function textBox(s) {
   mctx.font = textFont(s);
   const lines = s.text.split('\n');
@@ -1982,6 +1990,7 @@ async function teacherFromSelection() {
 function openTeacher(ctx) {
   teacher = Object.assign({ msgs: [], busy: false }, ctx || {});
   $('teacherModal').classList.remove('hidden');
+  $('teacherModal').classList.toggle('dock', !!(settings.teacherWrites && current && pages.length));
   renderTeacher();
   if (teacher.b64) teacherAsk('מה כתוב כאן? הסבר לי את זה בפשטות, ואם זו שאלה - עזור לי להבין איך פותרים אותה.', true);
 }
@@ -2004,8 +2013,17 @@ function renderTeacher() {
   [['שלב אחר שלב', 'תסביר לי את זה שלב אחר שלב, לאט.'], ['תן דוגמה', 'תן לי דוגמה נוספת דומה, עם פתרון.'],
    ['תבחן אותי', 'תשאל אותי שאלה אחת על הנושא הזה ותחכה לתשובה שלי.'], ['פשוט יותר', 'תסביר את זה יותר פשוט, כמו לילד בן 12.']]
     .forEach(([label, q]) => { const b = el('button', null, label); b.onclick = () => teacherAsk(q); chips.append(b); });
+  if (current && pages.length) {
+    const wr = el('button', settings.teacherWrites ? 'on' : null, settings.teacherWrites ? '✍️ כותב בדף' : '✍️ לכתוב בדף?');
+    wr.onclick = () => {
+      settings.teacherWrites = !settings.teacherWrites; saveSettings();
+      $('teacherModal').classList.toggle('dock', settings.teacherWrites);
+      renderTeacher();
+    };
+    chips.append(wr);
+  }
   const last = [...teacher.msgs].reverse().find(m => !m.me && !m.wait);
-  if (last && current && pages.length) {
+  if (last && current && pages.length && !settings.teacherWrites) {
     const add = el('button', null, '📝 הוסף לעמוד');
     add.onclick = () => {
       const p = teacher.p || pages[currentPageIndex()];
@@ -2059,11 +2077,54 @@ async function teacherAsk(question, hidden) {
       'ענה כמורה: ברור, מדויק וקצר (עד 8 משפטים), בעברית. אם יש חישוב - שלב בכל שורה.';
     const text = cleanAnswer(await askAI(t.b64 ? [t.b64] : [], prompt, 1200));
     wait.text = text || 'לא התקבלה תשובה, נסה שוב.';
+    if (text && settings.teacherWrites && current && pages.length) {
+      wait.wait = false; t.busy = false;
+      if (teacher === t) renderTeacher();
+      await teacherWrite(t, text);
+      return;
+    }
   } catch (e) {
     wait.text = 'לא הצלחתי לענות: ' + String(e && e.message || e).slice(0, 200);
   }
   wait.wait = false; t.busy = false;
   if (teacher === t) renderTeacher();
+}
+
+// The teacher writes its answer on the page in handwriting, letter by letter.
+async function teacherWrite(t, text) {
+  try { await document.fonts.load('28px "Hand"'); } catch (e) {}
+  let p = t.writePage || t.p || pages[currentPageIndex()];
+  const size = 30, maxW = W - 110, gap = 26;
+  const s = { t: 'text', f: 'hand', id: uid(), text: wrapText(text, size, maxW), x: 50, y: 0, size, c: '#6a32b8' };
+  s.b = textBox(s);
+  const h = s.b[3] - s.b[1], w = s.b[2] - s.b[0];
+  // below whatever is already on the page (or below the selected part)
+  let y = t.writeY;
+  if (y == null) {
+    y = t.region ? t.region[3] + gap : 40;
+    if (!t.region) for (const it of p.strokes) { const b = itemBox(it); if (b) y = Math.max(y, b[3] + gap); }
+  }
+  if (y + h > H - 30) {                       // no room: continue on a new page right after this one
+    await addPage(pages.indexOf(p), null);
+    p = lastPage; y = 50;
+  }
+  s.y = y;
+  s.x = hasHebrew(text) ? Math.max(20, W - 55 - w) : 55;
+  s.b = textBox(s);
+  t.writePage = p; t.writeY = s.b[3] + gap;
+  lastPage = p; pushUndo(p);
+  const full = s.text;
+  p.strokes.push(s);
+  if (p.el) $('scroller').scrollTo({ top: p.el.offsetTop + (s.y / H) * p.el.offsetHeight - 240, behavior: 'smooth' });
+  const step = Math.max(1, Math.ceil(full.length / 140));
+  for (let n = step; n < full.length; n += step) {
+    s.text = full.slice(0, n);
+    renderPage(p);
+    await new Promise(r => setTimeout(r, 22));
+    if (!p.strokes.includes(s)) return;        // erased meanwhile
+  }
+  s.text = full; s.b = textBox(s);
+  renderPage(p); scheduleSave(p);
 }
 
 /* ================= Lecture recording ================= */
@@ -2644,6 +2705,10 @@ function setupPWA() {
 /* ================= Boot ================= */
 async function boot() {
   setupPWA();
+  if (document.fonts && document.fonts.load) document.fonts.load('28px "Hand"').then(() => {
+    pages.forEach(p => p.strokes.forEach(st => { if (st.f === 'hand') st.b = textBox(st); }));
+    if (current) rerenderVisible();
+  }).catch(() => {});
   try { await DB.open(); }
   catch (e) { document.body.innerHTML = '<p style="padding:40px">הדפדפן חוסם שמירה. נסה לפתוח שלא במצב פרטי.</p>'; return; }
   notebooks = await DB.all('notebooks');
