@@ -168,6 +168,35 @@
   #teacherModal.dock .chat{max-height:18vh;min-height:60px}
   #teacherModal.dock .tch-img{max-height:64px}
   .chips .on{background:#7b3fc4;color:#fff}
+  .folders{display:flex;flex-wrap:wrap;gap:8px;padding:0 28px 14px}
+  .folders button{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px}
+  .folders button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .folders .tools{margin-left:auto;display:flex;gap:8px}
+  .card .trash-act{display:flex;gap:6px;margin-top:6px}
+  .card .trash-act button{flex:1;padding:6px 8px;border-radius:8px;background:#eef2fb;font-size:13px;font-weight:600}
+  .card .trash-act button.del{background:#fdecec;color:#b42318}
+  .board-mode .page{box-shadow:none}
+  .board-mode .page .num{display:none}
+  .board-mode #pagesWrap{gap:0!important}
+  #docEditor{position:fixed;inset:0;display:flex;flex-direction:column;background:#f4f2ee}
+  #docEditor .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  #docEditor .fmt button{min-width:38px;height:38px;border-radius:10px;font-weight:700;background:#f3f4f8}
+  #docEditor .fmt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #docBody{flex:1;overflow:auto;padding:30px 16px}
+  #docPage{max-width:820px;margin:0 auto;background:#fff;min-height:100%;padding:56px 64px;box-shadow:0 2px 12px rgba(0,0,0,.1);
+    font-size:18px;line-height:1.7;outline:none;color:#1b2235}
+  #docPage h1{font-size:30px;margin:.6em 0 .3em} #docPage h2{font-size:23px;margin:.6em 0 .3em}
+  #docPage:empty::before{content:"Start typing…";color:#9aa1b2}
+  .exq{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+  .exq .qn{font-weight:700;color:var(--muted);font-size:13px}
+  .exq .qt{font-size:17px;line-height:1.5;white-space:pre-wrap}
+  .exq .opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:2px solid var(--line);text-align:left;font-size:16px}
+  .exq .opt.on{border-color:var(--accent);background:#eef3fb}
+  .exq .opt.good{border-color:#2f9e5b;background:#e9f7ef}
+  .exq .opt.bad{border-color:#e5484d;background:#fdecec}
+  .exq textarea{min-height:90px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:16px;background:#faf8f4}
+  .exq .fb{padding:10px 12px;border-radius:10px;background:#f6f7fb;white-space:pre-wrap;line-height:1.5;font-size:15px}
+  .score-big{font-size:46px;font-weight:800;text-align:center}
   .chat{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:120px;max-height:52vh;padding:4px}
   .msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.55;font-size:16px}
   .msg.me{align-self:flex-end;background:var(--accent);color:#fff}
@@ -195,6 +224,10 @@
     html,body{height:auto;overflow:visible;background:#fff}
     body>*{display:none!important}
     #printArea{display:block!important}
+    body.print-doc #docEditor{display:block!important;position:static;background:#fff}
+    body.print-doc #docEditor .bar{display:none}
+    body.print-doc #docBody{padding:0;overflow:visible}
+    body.print-doc #docPage{box-shadow:none;max-width:none;padding:0}
     #printArea img{width:100%;display:block;page-break-after:always;break-after:page}
     @page{margin:0}
   }
@@ -212,6 +245,7 @@
     <button class="btn" id="backupBtn">Backup</button>
     <input type="file" id="importFile" accept="application/json,.json" class="hidden">
   </div>
+  <div class="folders" id="folderBar"></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -275,21 +309,51 @@
   <div class="ver" id="verLabel"></div>
 </div>
 
+<!-- ===== Typed document ===== -->
+<section id="docEditor" class="hidden">
+  <div class="bar">
+    <button class="icon" id="docBack" title="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="title" id="docTitle"></div>
+    <span class="saved" id="docSaved">Saved ✓</span>
+    <span class="grow"></span>
+    <div class="fmt">
+      <button data-cmd="bold" title="Bold"><b>B</b></button>
+      <button data-cmd="italic" title="Italic"><i>I</i></button>
+      <button data-cmd="underline" title="Underline"><u>U</u></button>
+      <button data-block="H1" title="Title">H1</button>
+      <button data-block="H2" title="Heading">H2</button>
+      <button data-block="P" title="Normal text">¶</button>
+      <button data-cmd="insertUnorderedList" title="Bullet list">•</button>
+      <button data-cmd="insertOrderedList" title="Numbered list">1.</button>
+      <button data-color="#1f4fd1" title="Blue text" style="color:#1f4fd1">A</button>
+      <button data-color="#d1242f" title="Red text" style="color:#d1242f">A</button>
+      <button data-color="#1b2235" title="Black text">A</button>
+      <button id="docAI" title="AI writing help">✨</button>
+      <button id="docTeacher" title="Ask the teacher about this document">🧑‍🏫</button>
+      <button id="docPrint" title="Save as PDF">⎙</button>
+    </div>
+  </div>
+  <div id="docBody"><div id="docPage" contenteditable="true" spellcheck="true" dir="auto"></div></div>
+</section>
+
 <!-- ===== Notebook modal ===== -->
 <div id="modal" class="modal hidden">
   <div class="sheet">
     <h2 id="mTitle">New notebook</h2>
+    <div id="mKindBox"><label>Type</label><div class="seg" id="mKind"></div></div>
     <label>Name</label>
     <input type="text" id="mName" maxlength="40" placeholder="e.g. Science">
     <div class="chips" id="mChips"></div>
+    <label>Folder</label>
+    <select id="mFolder" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:16px;background:#fff"></select>
     <label>Cover color</label>
     <div class="swatches" id="mCovers"></div>
-    <label>Page type</label>
+    <div id="mPageBox"><label>Page type</label>
     <div class="templates" id="mTemplates"></div>
     <label>Paper color</label>
-    <div class="seg" id="mPaper"></div>
+    <div class="seg" id="mPaper"></div></div>
     <div class="row">
-      <button class="danger-btn" id="mDelete">Delete notebook</button>
+      <button class="danger-btn" id="mDelete">Move to Trash</button>
       <span class="grow"></span>
       <button class="btn" id="mCancel">Cancel</button>
       <button class="btn primary" id="mOk">Create</button>
@@ -352,7 +416,7 @@
 (() => {
 'use strict';
 
-const VERSION = '1.5';
+const VERSION = '1.6';
 
 /* ================= Constants ================= */
 const W = 1000, H = 1414;               // logical page size (A4 ratio)
@@ -376,7 +440,7 @@ const hasHebrew = s => /[֐-׿]/.test(s);
 /* ================= Settings ================= */
 const settings = Object.assign({
   tool: 'pen', penColor: '#1b1b1f', hlColor: '#ffe600',
-  penSize: 3, hlSize: 22, eraserSize: 18, textSize: 40, pencilOnly: true, teacherWrites: true
+  penSize: 3, hlSize: 22, eraserSize: 18, textSize: 40, pencilOnly: true, teacherWrites: true, folders: []
 }, (() => { try { return JSON.parse(localStorage.getItem('novi-settings')) || {}; } catch (e) { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch (e) {} };
 
@@ -425,16 +489,63 @@ let savedT;
 function flashSaved() { const s = $('saved'); s.classList.add('show'); clearTimeout(savedT); savedT = setTimeout(() => s.classList.remove('show'), 1200); }
 
 /* ================= Library ================= */
+let libView = 'all';            // 'all', a folder id, or 'trash'
+function renderFolderBar() {
+  const bar = $('folderBar'); bar.innerHTML = '';
+  const chip = (label, view) => {
+    const b = document.createElement('button'); b.textContent = label; b.className = libView === view ? 'on' : '';
+    b.onclick = () => { libView = view; renderLibrary(); }; bar.appendChild(b);
+  };
+  chip('All', 'all');
+  settings.folders.forEach(f => chip('📁 ' + f.name + ' (' + notebooks.filter(n => !n.trashed && n.folderId === f.id).length + ')', f.id));
+  const trashed = notebooks.filter(n => n.trashed).length;
+  chip('🗑 Trash' + (trashed ? ' (' + trashed + ')' : ''), 'trash');
+  const tools = document.createElement('div'); tools.className = 'tools';
+  const add = document.createElement('button'); add.textContent = '+ Folder';
+  add.onclick = () => {
+    const name = (prompt('Folder name') || '').trim(); if (!name) return;
+    const f = { id: uid(), name }; settings.folders.push(f); saveSettings(); libView = f.id; renderLibrary();
+  };
+  tools.appendChild(add);
+  const folder = settings.folders.find(f => f.id === libView);
+  if (folder) {
+    const rn = document.createElement('button'); rn.textContent = 'Rename';
+    rn.onclick = () => { const n = (prompt('Folder name', folder.name) || '').trim(); if (n) { folder.name = n; saveSettings(); renderLibrary(); } };
+    const del = document.createElement('button'); del.textContent = 'Delete folder';
+    del.onclick = async () => {
+      if (!confirm(`Delete the folder "${folder.name}"? Its notebooks stay, under All.`)) return;
+      for (const n of notebooks.filter(n => n.folderId === folder.id)) { n.folderId = null; await DB.put('notebooks', n); }
+      settings.folders = settings.folders.filter(f => f !== folder); saveSettings(); libView = 'all'; renderLibrary();
+    };
+    tools.append(rn, del);
+  }
+  if (libView === 'trash' && trashed) {
+    const empty = document.createElement('button'); empty.textContent = 'Empty Trash';
+    empty.onclick = async () => {
+      if (!confirm('Delete everything in the Trash forever? This cannot be undone.')) return;
+      for (const n of notebooks.filter(n => n.trashed)) await deleteNotebook(n);
+      renderLibrary(); toast('Trash emptied');
+    };
+    tools.appendChild(empty);
+  }
+  bar.appendChild(tools);
+}
 function renderLibrary() {
+  if (libView !== 'all' && libView !== 'trash' && !settings.folders.some(f => f.id === libView)) libView = 'all';
+  renderFolderBar();
   const grid = $('grid');
   grid.innerHTML = '';
-  const nc = document.createElement('div');
-  nc.className = 'card new-card';
-  nc.innerHTML = '<div class="cover"><div class="plus">+</div><div>New notebook</div></div>';
-  nc.onclick = () => openModal(null);
-  grid.appendChild(nc);
-
-  [...notebooks].sort((a, b) => b.updated - a.updated).forEach(nb => {
+  const inTrash = libView === 'trash';
+  if (!inTrash) {
+    const nc = document.createElement('div');
+    nc.className = 'card new-card';
+    nc.innerHTML = '<div class="cover"><div class="plus">+</div><div>New</div></div>';
+    nc.onclick = () => openModal(null);
+    grid.appendChild(nc);
+  }
+  const shown = notebooks.filter(nb => inTrash ? nb.trashed : !nb.trashed && (libView === 'all' || nb.folderId === libView));
+  if (inTrash && !shown.length) grid.innerHTML = '<div class="muted" style="padding:20px">The Trash is empty. Notebooks you delete stay here for 30 days.</div>';
+  [...shown].sort((a, b) => b.updated - a.updated).forEach(nb => {
     const card = document.createElement('div');
     card.className = 'card';
     const cover = document.createElement('div');
@@ -442,7 +553,7 @@ function renderLibrary() {
     cover.style.background = nb.thumb ? `url(${nb.thumb})` : nb.cover;
     const label = document.createElement('div');
     label.className = 'label';
-    label.textContent = (nb.kind === 'book' ? '📖 ' : '') + nb.name;
+    label.textContent = ({ book: '📖 ', doc: '📄 ', board: '🧩 ' }[nb.kind] || '') + nb.name;
     const more = document.createElement('button');
     more.className = 'more';
     more.textContent = '⋯';
@@ -455,7 +566,17 @@ function renderLibrary() {
     meta.className = 'meta';
     meta.textContent = `${nb.pageIds.length} ${nb.pageIds.length === 1 ? 'page' : 'pages'} · ${new Date(nb.updated).toLocaleDateString('en-GB')}`;
     card.append(cover, name, meta);
-    cover.onclick = () => openNotebook(nb);
+    if (nb.trashed) {
+      more.remove();
+      meta.textContent = 'Deleted ' + new Date(nb.trashed).toLocaleDateString('en-GB');
+      const act = document.createElement('div'); act.className = 'trash-act';
+      const res = document.createElement('button'); res.textContent = 'Restore';
+      res.onclick = async () => { delete nb.trashed; await DB.put('notebooks', nb); renderLibrary(); toast('Restored ✓'); };
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Delete forever';
+      del.onclick = async () => { if (!confirm(`Delete "${nb.name}" forever? This cannot be undone.`)) return; await deleteNotebook(nb); renderLibrary(); };
+      act.append(res, del); card.appendChild(act);
+      cover.onclick = () => toast('Restore it first to open it');
+    } else cover.onclick = () => openNotebook(nb);
     grid.appendChild(card);
   });
 }
@@ -464,7 +585,9 @@ async function createNotebook(data) {
   const pageId = uid();
   const nb = { id: uid(), name: data.name, cover: data.cover, template: data.template, paper: data.paper,
                pageIds: [pageId], created: Date.now(), updated: Date.now() };
-  await DB.put('pages', { id: pageId, strokes: [], tpl: null });
+  if (data.kind && data.kind !== 'notebook') nb.kind = data.kind;
+  if (data.folderId) nb.folderId = data.folderId;
+  await DB.put('pages', data.kind === 'doc' ? { id: pageId, strokes: [], html: '' } : { id: pageId, strokes: [], tpl: null });
   await DB.put('notebooks', nb);
   notebooks.push(nb);
   return nb;
@@ -481,8 +604,15 @@ async function deleteNotebook(nb) {
 let modalNb = null, mState = {};
 function openModal(nb) {
   modalNb = nb;
-  mState = nb ? { name: nb.name, cover: nb.cover, template: nb.template, paper: nb.paper }
-              : { name: '', cover: COVERS[Math.floor(Math.random() * COVERS.length)], template: 'lined', paper: 'white' };
+  mState = nb ? { name: nb.name, cover: nb.cover, template: nb.template, paper: nb.paper, kind: nb.kind || 'notebook', folderId: nb.folderId || '' }
+              : { name: '', cover: COVERS[Math.floor(Math.random() * COVERS.length)], template: 'lined', paper: 'white', kind: 'notebook',
+                  folderId: libView !== 'all' && libView !== 'trash' ? libView : '' };
+  $('mKindBox').classList.toggle('hidden', !!nb);
+  const fs = $('mFolder'); fs.innerHTML = '';
+  [['', 'No folder']].concat(settings.folders.map(f => [f.id, f.name])).forEach(([v, t]) => {
+    const o = document.createElement('option'); o.value = v; o.textContent = t; fs.appendChild(o);
+  });
+  fs.value = mState.folderId;
   $('mTitle').textContent = nb ? 'Notebook settings' : 'New notebook';
   $('mOk').textContent = nb ? 'Save' : 'Create';
   $('mDelete').classList.toggle('hidden', !nb);
@@ -498,7 +628,15 @@ function openModal(nb) {
   renderModalOptions();
   $('modal').classList.remove('hidden');
 }
+const KINDS = [['notebook', '📓 Notebook'], ['board', '🧩 Whiteboard'], ['doc', '📄 Document']];
 function renderModalOptions() {
+  const kd = $('mKind'); kd.innerHTML = '';
+  KINDS.forEach(([k, label]) => {
+    const b = document.createElement('button'); b.textContent = label; b.className = k === mState.kind ? 'active' : '';
+    b.onclick = () => { mState.kind = k; if (k === 'board') mState.template = 'dots'; renderModalOptions(); };
+    kd.appendChild(b);
+  });
+  $('mPageBox').classList.toggle('hidden', mState.kind === 'doc' || (modalNb && modalNb.kind === 'book'));
   const cv = $('mCovers'); cv.innerHTML = '';
   COVERS.forEach(c => {
     const b = document.createElement('button');
@@ -528,12 +666,13 @@ function closeModal() { $('modal').classList.add('hidden'); $('mName').blur(); }
 $('mCancel').onclick = closeModal;
 $('modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
 $('mOk').onclick = async () => {
-  mState.name = $('mName').value.trim() || 'Untitled notebook';
+  mState.name = $('mName').value.trim() || (mState.kind === 'doc' ? 'Untitled document' : mState.kind === 'board' ? 'Untitled board' : 'Untitled notebook');
+  mState.folderId = $('mFolder').value;
   if (modalNb) {
-    Object.assign(modalNb, { name: mState.name, cover: mState.cover, template: mState.template, paper: mState.paper, updated: Date.now() });
+    Object.assign(modalNb, { name: mState.name, cover: mState.cover, template: mState.template, paper: mState.paper, folderId: mState.folderId || null, updated: Date.now() });
     await DB.put('notebooks', modalNb);
     closeModal();
-    if (current === modalNb) { $('nbTitle').textContent = current.name; rerenderVisible(); }
+    if (current === modalNb) { $('nbTitle').textContent = current.name; $('docTitle').textContent = current.name; if (current.kind !== 'doc') rerenderVisible(); }
     else renderLibrary();
   } else {
     const nb = await createNotebook(mState);
@@ -543,18 +682,93 @@ $('mOk').onclick = async () => {
 };
 $('mDelete').onclick = async () => {
   if (!modalNb) return;
-  if (!confirm(`Delete "${modalNb.name}" permanently?`)) return;
-  const wasOpen = current === modalNb;
-  await deleteNotebook(modalNb);
+  const nb = modalNb, wasOpen = current === nb;
+  nb.trashed = Date.now();
+  await DB.put('notebooks', nb);
   closeModal();
   if (wasOpen) closeNotebook(); else renderLibrary();
-  toast('Notebook deleted');
+  toast('Moved to Trash · restore it from 🗑 Trash');
+};
+
+/* ================= Typed document ================= */
+let docSaveTimer = null, docPageId = null;
+async function openDoc(nb) {
+  current = nb; pages = [];
+  docPageId = nb.pageIds[0];
+  const rec = (await DB.get('pages', docPageId)) || { id: docPageId, html: '' };
+  $('docPage').innerHTML = rec.html || '';
+  $('docTitle').textContent = nb.name;
+  $('library').classList.add('hidden');
+  $('docEditor').classList.remove('hidden');
+  setTimeout(() => $('docPage').focus(), 50);
+}
+function saveDocSoon() {
+  clearTimeout(docSaveTimer);
+  $('docSaved').textContent = '…';
+  docSaveTimer = setTimeout(saveDocNow, 600);
+}
+async function saveDocNow() {
+  clearTimeout(docSaveTimer);
+  if (!current || current.kind !== 'doc') return;
+  const html = $('docPage').innerHTML;
+  await DB.put('pages', { id: docPageId, strokes: [], html });
+  current.updated = Date.now();
+  const txt = $('docPage').innerText.trim();
+  current.thumb = null; current.snippet = txt.slice(0, 120);
+  await DB.put('notebooks', current);
+  $('docSaved').textContent = 'Saved ✓';
+}
+$('docPage').addEventListener('input', saveDocSoon);
+$('docBack').onclick = async () => {
+  await saveDocNow();
+  $('docEditor').classList.add('hidden'); $('library').classList.remove('hidden');
+  current = null; renderLibrary();
+};
+$('docTitle').onclick = () => openModal(current);
+document.querySelectorAll('#docEditor [data-cmd]').forEach(b => b.onmousedown = e => { e.preventDefault(); document.execCommand(b.dataset.cmd); saveDocSoon(); });
+document.querySelectorAll('#docEditor [data-block]').forEach(b => b.onmousedown = e => { e.preventDefault(); document.execCommand('formatBlock', false, b.dataset.block); saveDocSoon(); });
+document.querySelectorAll('#docEditor [data-color]').forEach(b => b.onmousedown = e => { e.preventDefault(); document.execCommand('foreColor', false, b.dataset.color); saveDocSoon(); });
+$('docPrint').onclick = async () => { await saveDocNow(); document.body.classList.add('print-doc'); setTimeout(() => { window.print(); document.body.classList.remove('print-doc'); }, 50); };
+$('docTeacher').onclick = () => openTeacher({ lecture: $('docPage').innerText.slice(0, 40000), docMode: true });
+$('docAI').onmousedown = async e => {
+  e.preventDefault();
+  const selText = String(window.getSelection() || '').trim();
+  const sel0 = window.getSelection().rangeCount ? window.getSelection().getRangeAt(0).cloneRange() : null;
+  const all = $('docPage').innerText.trim();
+  const choice = prompt(selText
+    ? 'AI help for the selected text — type a number:\n1 Improve the writing\n2 Fix spelling and grammar\n3 Make it shorter\n4 Explain it simply\n5 Translate (Hebrew ↔ English)'
+    : 'AI help — type a number:\n1 Continue writing\n2 Summarize the document\n3 Make a list of key points\n4 Write a title', '1');
+  if (!choice) return;
+  const tasks = selText
+    ? { 1: 'Rewrite this text so it reads better. Keep the meaning and the language.', 2: 'Fix the spelling and grammar. Keep the language and wording otherwise.',
+        3: 'Make this text shorter and clearer. Keep the language.', 4: 'Explain this text simply, in the same language, in 2-4 sentences.',
+        5: 'Translate this text: Hebrew to English, or English to Hebrew.' }
+    : { 1: 'Continue this document with one more paragraph in the same style and language.', 2: 'Summarize this document in 3-5 sentences, in its language.',
+        3: 'List the key points of this document as short lines starting with •, in its language.', 4: 'Write a short title for this document, in its language. Reply with the title only.' };
+  const task = tasks[String(choice).trim()];
+  if (!task) return;
+  toast('✨ Writing…', 60000);
+  try {
+    const out = cleanAnswer(await askAI([], task + ' Reply with the new text only.\n\nText:\n' + (selText || all || '(empty document)').slice(0, 30000), 1500));
+    const html = out.split('\n').map(l => l.trim() ? l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) : '').join('<br>');
+    if (selText && sel0 && choice.trim() !== '4') {
+      window.getSelection().removeAllRanges(); window.getSelection().addRange(sel0);
+      document.execCommand('insertHTML', false, html);
+    } else if (choice.trim() === '4' && !selText) {
+      $('docPage').insertAdjacentHTML('afterbegin', '<h1>' + html + '</h1>');
+    } else {
+      $('docPage').insertAdjacentHTML('beforeend', '<p>' + html + '</p>');
+    }
+    saveDocSoon(); toast('Done ✓');
+  } catch (err) { toast('AI error: ' + String(err.message).slice(0, 200), 5000); }
 };
 
 /* ================= Editor: open / close ================= */
 async function openNotebook(nb) {
+  if (nb.kind === 'doc') return openDoc(nb);
   current = nb;
   pages = [];
+  $('editor').classList.toggle('board-mode', nb.kind === 'board');
   for (const pid of nb.pageIds) {
     const p = (await DB.get('pages', pid)) || { id: pid, strokes: [] };
     const strokes = p.strokes || [];
@@ -1205,6 +1419,14 @@ function moveStroke(ev) {
   else penSegment(pctx(p), d.s, n);
 }
 
+// Whiteboards never run out of room: drawing near the bottom adds more board below.
+async function growBoard(p) {
+  if (!current || current.kind !== 'board' || pages[pages.length - 1] !== p) return;
+  const q = { id: uid(), strokes: [], tpl: null, undo: [], redo: [] };
+  pages.push(q); current.pageIds.push(q.id); current.updated = Date.now();
+  await DB.put('pages', { id: q.id, strokes: [], tpl: null }); await DB.put('notebooks', current);
+  const top = $('scroller').scrollTop; buildPages(); $('scroller').scrollTop = top;
+}
 function finishStroke() {
   const d = drawing; drawing = null; base = null;
   clearTimeout(d.hold);
@@ -1217,8 +1439,51 @@ function finishStroke() {
   const s = d.s;
   if (s.t === 'pen' && !d.straight) penTail(pctx(d.p), s);
   s.b = bbox(s);
+  if (s.t === 'pen' && !d.straight && scribbleErase(d.p, s, d.len)) return;
   d.p.strokes.push(s);
   scheduleSave(d.p);
+  if (s.b && s.b[3] > H - 260) growBoard(d.p);
+}
+
+// Scribbling back and forth over something erases it (and the scribble). Undo brings it back.
+function isScribble(s, len) {
+  const a = s.pts, n = a.length / 3;
+  if (n < 16) return false;
+  const b = s.b, bw = b[2] - b[0], bh = b[3] - b[1];
+  if (Math.max(bw, bh) < 18 || len < 2.6 * (bw + bh)) return false;
+  const horiz = bw >= bh, k = horiz ? 0 : 1, minSwing = Math.max(8, (horiz ? bw : bh) * 0.35);
+  let turns = 0, dir = 0, ext = a[k];
+  for (let i = 1; i < n; i++) {
+    const v = a[i * 3 + k];
+    if (dir >= 0 && v > ext) { ext = v; dir = 1; }
+    else if (dir <= 0 && v < ext) { ext = v; dir = -1; }
+    else if (Math.abs(v - ext) > minSwing) { turns++; dir = -dir; ext = v; }
+  }
+  return turns >= 4;
+}
+function scribbleErase(p, s, len) {
+  if (!isScribble(s, len)) return false;
+  const pad = 6, b = [s.b[0] - pad, s.b[1] - pad, s.b[2] + pad, s.b[3] + pad];
+  const inside = (x, y) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
+  const hits = new Set();
+  for (const it of p.strokes) {
+    if (it.t === 'pen' || it.t === 'hl') {
+      const q = it.pts, m = q.length / 3; let c = 0;
+      for (let i = 0; i < m; i++) if (inside(q[i * 3], q[i * 3 + 1])) c++;
+      if (m && c / m >= 0.5) hits.add(it);
+    } else {
+      const ib = itemBox(it); if (!ib) continue;
+      const ow = Math.max(0, Math.min(ib[2], b[2]) - Math.max(ib[0], b[0]));
+      const oh = Math.max(0, Math.min(ib[3], b[3]) - Math.max(ib[1], b[1]));
+      const area = Math.max(1, (ib[2] - ib[0]) * (ib[3] - ib[1]));
+      if (ow * oh / area >= 0.4) hits.add(it);
+    }
+  }
+  if (!hits.size) return false;
+  p.strokes = p.strokes.filter(it => !hits.has(it));
+  renderPage(p); scheduleSave(p); updateUndoButtons();
+  toast('Scribble erased · tap ↶ to bring it back', 2200);
+  return true;
 }
 
 function abortStroke() {
@@ -2070,7 +2335,7 @@ function renderTeacher() {
     const im = el('img', 'tch-img'); im.src = 'data:image/jpeg;base64,' + teacher.b64; sh.append(im);
   }
   const chat = el('div', 'chat');
-  if (!teacher.msgs.length) chat.append(el('div', 'muted', teacher.lecture ? 'Ask anything about the recorded lesson.' : teacher.b64
+  if (!teacher.msgs.length) chat.append(el('div', 'muted', teacher.lecture ? (teacher.docMode ? 'Ask anything about your document.' : 'Ask anything about the recorded lesson.') : teacher.b64
     ? 'Asking the teacher about the part you selected…'
     : 'Ask anything: history, science, languages, math… To ask about something in your notebook, circle it with the lasso and tap "Teacher". You can also ask for a picture.'));
   teacher.msgs.forEach(m => {
@@ -2143,7 +2408,7 @@ async function teacherAsk(question, hidden) {
     const history = t.msgs.filter(m => !m.wait).slice(-12, -1)
       .map(m => (m.me ? 'Student: ' : 'Teacher: ') + m.text).join('\n');
     const prompt = (t.b64 ? 'The student selected the part shown in the image in their notebook and is asking about it.\n' : '') +
-      (t.lecture ? 'This is a transcript of a lesson the student recorded (it may contain transcription mistakes):\n' + t.lecture.slice(0, 40000) + '\n\n' : '') +
+      (t.lecture ? (t.docMode ? 'This is the student\'s document:\n' : 'This is a transcript of a lesson the student recorded (it may contain transcription mistakes):\n') + t.lecture.slice(0, 40000) + '\n\n' : '') +
       (history ? 'Conversation so far:\n' + history + '\n\n' : '') +
       'The student\'s new message: ' + question + '\n\n' +
       'Answer as a teacher: clear, accurate and short (up to 8 sentences), in the same language as the student\'s message. If there is a calculation, put one step per line. ' +
@@ -2260,19 +2525,51 @@ async function renderLectures() {
     sh.append(headerRow('🎙️ Recorded lessons', null, closeLectures));
     const start = el('button', 'btn primary', '● Start recording');
     start.onclick = startRecording;
-    sh.append(start, el('div', 'muted', 'The recording is saved on this iPad and transcribed every 40 seconds while you record. Keep the app open and the screen on during the lesson.'));
+    const yt = el('button', 'btn', '▶️ Lesson from a YouTube video');
+    yt.onclick = () => { lec.view = 'yt'; renderLectures(); };
+    sh.append(start, yt, el('div', 'muted', 'The recording is saved on this iPad and transcribed every 40 seconds while you record. Keep the app open and the screen on during the lesson.'));
     const list = el('div', 'lec-list');
     const all = await lecturesOfNotebook();
     if (!all.length) list.append(el('div', 'muted', 'No lessons in this notebook yet.'));
     all.forEach(l => {
       const it = el('button', 'lec-item');
       const info = el('div', 'grow');
-      info.append(el('div', null, l.title), el('div', 'muted', new Date(l.created).toLocaleString('en-GB') + ' · ' + fmtTime(l.duration || 0)));
+      info.append(el('div', null, (l.url || !l.duration ? '▶️ ' : '🎙️ ') + l.title), el('div', 'muted', new Date(l.created).toLocaleString('en-GB') + (l.duration ? ' · ' + fmtTime(l.duration) : '')));
       it.append(info, el('span', null, '›'));
       it.onclick = () => openLecture(l.id);
       list.append(it);
     });
     sh.append(list);
+    return;
+  }
+  if (lec.view === 'yt') {
+    sh.append(headerRow('▶️ Lesson from YouTube', () => { lec.view = 'list'; renderLectures(); }));
+    sh.append(el('div', 'muted', 'In the YouTube app, open the video → tap the description → "Show transcript" → select all the text and copy it. ' +
+      'Paste it below. You can also paste any article or notes.'));
+    const mk = (tag, ph) => { const i = document.createElement(tag); i.placeholder = ph; i.dir = 'auto';
+      i.style.cssText = 'padding:11px 14px;border-radius:12px;border:1px solid var(--line);font-size:16px;background:#faf8f4'; return i; };
+    const link = mk('input', 'YouTube link (optional)'); link.type = 'url';
+    const name = mk('input', 'Lesson name (optional)');
+    const text = mk('textarea', 'Paste the transcript here…'); text.style.minHeight = '180px';
+    const st = el('div', 'muted', '');
+    const go = el('button', 'btn primary', '✨ Make the lesson');
+    go.onclick = async () => {
+      const t = text.value.replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, ' ').replace(/\s+/g, ' ').trim();   // drop the timestamps
+      if (t.length < 80) { st.textContent = 'Paste the transcript first (at least a few sentences).'; return; }
+      const url = link.value.trim();
+      const item = { id: uid(), notebookId: current.id, title: name.value.trim() || (url ? 'YouTube lesson' : 'Pasted lesson'),
+                     created: Date.now(), duration: 0, parts: [t.slice(0, 150000)], summary: '', url };
+      await DB.put('lectures', item);
+      lec.view = 'detail'; lec.item = item; lec.status = 'Saved ✓ — tap Summary or Flashcards';
+      renderLectures();
+      if (!name.value.trim()) {
+        try {
+          const ttl = cleanAnswer(await askAI([], 'Write a short title (max 6 words) for a lesson with this transcript, in its language. Reply with the title only.\n\n' + t.slice(0, 6000), 30));
+          if (ttl) { item.title = ttl.split('\n')[0].replace(/^["']|["']$/g, '').slice(0, 80); await DB.put('lectures', item); if (lec && lec.item === item) renderLectures(); }
+        } catch (e) {}
+      }
+    };
+    sh.append(link, name, text, go, st);
     return;
   }
   if (lec.view === 'rec') {
@@ -2300,6 +2597,7 @@ async function renderLectures() {
     const text = lectureText(l);
     sh.append(el('label', null, 'Transcript' + (pending ? ` (${pending} parts not transcribed yet)` : '')),
               el('div', 'transcript', text || 'No transcript yet.'));
+    if (l.url) { const a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '▶️ Open the video'; sh.append(a); }
     if (l.summary) sh.append(el('label', null, 'Summary'), el('div', 'transcript', l.summary));
     const st = el('div', 'muted', lec.status || '');
     const row = el('div', 'chips');
@@ -2495,6 +2793,7 @@ const sheet = () => $('studySheet');
 function openStudy() {
   if (!current) return;
   if (!current.decks) current.decks = [];
+  if (!current.exams) current.exams = [];
   study = { view: 'home', pick: new Set([currentPageIndex()]), count: 10 };
   $('studyModal').classList.remove('hidden');
   renderStudy();
@@ -2519,6 +2818,8 @@ function renderStudy() {
   else if (study.view === 'cards') renderCards(sh);
   else if (study.view === 'quiz') renderQuiz(sh);
   else if (study.view === 'result') renderResult(sh);
+  else if (study.view === 'exam') renderExam(sh);
+  else if (study.view === 'examResult') renderExamResult(sh);
 }
 
 function renderStudyHome(sh) {
@@ -2564,7 +2865,157 @@ function renderStudyHome(sh) {
   go.style.marginTop = '12px';
   go.onclick = createDeck;
   sh.append(go);
-  sh.append(el('div', 'muted', 'Flashcards are saved in the notebook. Come back to them and take a quiz any time.'));
+  const ex = el('button', 'btn', '📝 Make a practice exam');
+  ex.style.marginTop = '8px';
+  ex.onclick = createExam;
+  sh.append(ex);
+  sh.append(el('div', 'muted', 'Flashcards and exams are saved in the notebook. The exam mixes multiple-choice and written questions, and the AI grades your answers.'));
+  if (current.exams && current.exams.length) {
+    sh.append(el('label', null, 'Your exams'));
+    [...current.exams].reverse().forEach(x => {
+      const row = el('div', 'deck');
+      const best = x.attempts && x.attempts.length ? Math.max(...x.attempts.map(a => a.score)) : null;
+      row.append(el('div', 'dname', `${x.name} · ${x.questions.length} questions` + (best != null ? ` · best ${best}%` : '')));
+      const go = el('button', null, 'Take'); go.onclick = () => startExam(x);
+      const del = el('button', 'x', '✕'); del.onclick = async () => {
+        if (!confirm(`Delete "${x.name}"?`)) return;
+        current.exams = current.exams.filter(k => k !== x); await DB.put('notebooks', current); renderStudy();
+      };
+      row.append(go, del);
+      sh.append(row);
+    });
+  }
+}
+
+/* --- practice exams --- */
+const EXAM_PROMPT = n => `These images are pages from a student's notebook. Write a practice exam with ${n} questions that tests ` +
+  'understanding of this material only. Mix the types: about 60% multiple choice and 40% written (short open answers). ' +
+  'Write the questions in the same language as the notes. Reply with ONLY a JSON array, no other text. Each item is either\n' +
+  '{"type":"mc","q":"question","options":["A","B","C","D"],"correct":0,"explain":"why"}\n' +
+  'or {"type":"open","q":"question","answer":"a model answer in 1-3 sentences","points":"what a full answer must include"}.';
+async function createExam() {
+  let idx = [...study.pick].sort((a, b) => a - b).filter(i => pages[i] && pages[i].strokes.length);
+  if (!idx.length) { toast('The pages you chose are empty'); return; }
+  if (idx.length > 4) { toast('Up to 4 pages at a time; I took the first 4', 3500); idx = idx.slice(0, 4); }
+  const sh = sheet(); sh.innerHTML = '';
+  sh.append(headerRow('Making the exam…'));
+  const st = el('div', 'muted', 'Reading the pages and writing questions. This can take about half a minute.');
+  sh.append(st);
+  try {
+    const images = [];
+    for (const i of idx) images.push((await renderPageImage(pages[i], 1)).toDataURL('image/jpeg', 0.82).split(',')[1]);
+    const raw = await askAI(images, EXAM_PROMPT(Math.min(study.count, 12)), 4000);
+    const m = raw.match(/\[[\s\S]*\]/);
+    if (!m) throw new Error('The answer was not in the right format, try again');
+    const questions = JSON.parse(m[0]).map(q => {
+      if (!q || !q.q) return null;
+      if (q.type === 'mc' && Array.isArray(q.options) && q.options.length >= 2) {
+        const options = q.options.map(String).slice(0, 5);
+        const correct = Math.max(0, Math.min(options.length - 1, Number(q.correct) || 0));
+        return { type: 'mc', q: String(q.q), options, correct, explain: String(q.explain || '') };
+      }
+      return { type: 'open', q: String(q.q), answer: String(q.answer || ''), points: String(q.points || '') };
+    }).filter(Boolean);
+    if (!questions.length) throw new Error('No questions were created');
+    const exam = { id: uid(), name: (idx.length === 1 ? `Page ${idx[0] + 1}` : `Pages ${idx.map(i => i + 1).join(', ')}`) + ' exam',
+                   created: Date.now(), questions, attempts: [] };
+    current.exams.push(exam);
+    await DB.put('notebooks', current);
+    if (study) startExam(exam);
+  } catch (e) {
+    if (!study) return;
+    const msg = String(e && e.message || e);
+    st.textContent = /tainted|insecure|SecurityError/i.test(msg) ? 'The pages have a linked image that cannot be sent.' : 'Failed: ' + msg.slice(0, 300);
+    const back = el('button', 'btn', 'Back'); back.onclick = () => { study.view = 'home'; renderStudy(); };
+    sh.append(back);
+  }
+}
+function startExam(exam) { study.view = 'exam'; study.exam = exam; study.answers = exam.questions.map(() => null); study.graded = null; renderStudy(); }
+function renderExam(sh) {
+  const x = study.exam;
+  sh.append(headerRow(x.name, () => { study.view = 'home'; renderStudy(); }));
+  const list = el('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:62vh';
+  x.questions.forEach((q, i) => {
+    const box = el('div', 'exq');
+    box.append(el('div', 'qn', `Question ${i + 1} · ${q.type === 'mc' ? 'multiple choice' : 'written answer'}`), el('div', 'qt', q.q));
+    if (q.type === 'mc') {
+      q.options.forEach((o, k) => {
+        const b = el('button', 'opt' + (study.answers[i] === k ? ' on' : ''), String.fromCharCode(65 + k) + '.  ' + o);
+        b.onclick = () => { study.answers[i] = k; box.querySelectorAll('.opt').forEach((n, j) => n.classList.toggle('on', j === k)); };
+        box.append(b);
+      });
+    } else {
+      const ta = document.createElement('textarea'); ta.dir = 'auto'; ta.placeholder = 'Write your answer…';
+      ta.value = study.answers[i] || '';
+      ta.oninput = () => { study.answers[i] = ta.value; };
+      box.append(ta);
+    }
+    list.append(box);
+  });
+  sh.append(list);
+  const go = el('button', 'btn primary', '✓ Submit for grading');
+  go.onclick = gradeExam;
+  sh.append(go);
+}
+async function gradeExam() {
+  const x = study.exam, ans = study.answers;
+  const missing = ans.filter((a, i) => a == null || (x.questions[i].type === 'open' && !String(a).trim())).length;
+  if (missing && !confirm(`${missing} question(s) have no answer. Submit anyway?`)) return;
+  const sh = sheet(); sh.innerHTML = '';
+  sh.append(headerRow('Grading…'), el('div', 'muted', 'The AI is checking your written answers…'));
+  const results = x.questions.map((q, i) => q.type === 'mc'
+    ? { score: ans[i] === q.correct ? 10 : 0, feedback: ans[i] === q.correct ? 'Correct.' : `The correct answer is ${String.fromCharCode(65 + q.correct)}. ${q.explain}` }
+    : null);
+  const open = x.questions.map((q, i) => ({ q, i })).filter(o => o.q.type === 'open');
+  if (open.length) {
+    try {
+      const raw = await askAI([], 'Grade a student\'s written exam answers. For each item give a score from 0 to 10 and short, kind, ' +
+        'specific feedback (what was right, what was missing). Be fair: accept answers with the right meaning in other words. ' +
+        'Write the feedback in the same language as the question. Reply with ONLY a JSON array like [{"i":0,"score":7,"feedback":"..."}].\n\n' +
+        open.map(o => `Item ${o.i}\nQuestion: ${o.q.q}\nModel answer: ${o.q.answer}\nMust include: ${o.q.points}\nStudent answer: ${String(ans[o.i] || '').trim() || '(no answer)'}`).join('\n\n'), 2500);
+      const m = raw.match(/\[[\s\S]*\]/);
+      const arr = m ? JSON.parse(m[0]) : [];
+      for (const o of open) {
+        const g = arr.find(a => Number(a.i) === o.i) || {};
+        const empty = !String(ans[o.i] || '').trim();
+        results[o.i] = { score: empty ? 0 : Math.max(0, Math.min(10, Math.round(Number(g.score) || 0))), feedback: empty ? 'No answer.' : String(g.feedback || 'No feedback.') };
+      }
+    } catch (e) {
+      for (const o of open) results[o.i] = { score: 0, feedback: 'Could not grade this answer: ' + String(e.message).slice(0, 120), failed: true };
+    }
+  }
+  const score = Math.round(results.reduce((t, r) => t + r.score, 0) / (x.questions.length * 10) * 100);
+  x.attempts = x.attempts || [];
+  if (!results.some(r => r.failed)) { x.attempts.push({ date: Date.now(), score }); await DB.put('notebooks', current); }
+  study.graded = { results, score };
+  study.view = 'examResult';
+  renderStudy();
+}
+function renderExamResult(sh) {
+  const x = study.exam, { results, score } = study.graded;
+  sh.append(headerRow('Results · ' + x.name, () => { study.view = 'home'; renderStudy(); }));
+  sh.append(el('div', 'score-big', score + '%'),
+            el('div', 'muted', score >= 90 ? 'Excellent! 🎉' : score >= 70 ? 'Good job! Look at the feedback below.' : 'Keep practicing — read the feedback and try again.'));
+  const list = el('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:52vh';
+  x.questions.forEach((q, i) => {
+    const r = results[i], box = el('div', 'exq');
+    box.append(el('div', 'qn', `Question ${i + 1} · ${r.score}/10`), el('div', 'qt', q.q));
+    if (q.type === 'mc') q.options.forEach((o, k) => {
+      box.append(el('div', 'opt' + (k === q.correct ? ' good' : study.answers[i] === k ? ' bad' : ''), String.fromCharCode(65 + k) + '.  ' + o));
+    });
+    else {
+      box.append(el('div', 'fb', 'Your answer: ' + (String(study.answers[i] || '').trim() || '—')));
+      if (q.answer) box.append(el('div', 'fb', 'Model answer: ' + q.answer));
+    }
+    box.append(el('div', 'fb', '💬 ' + r.feedback));
+    list.append(box);
+  });
+  sh.append(list);
+  const row = el('div', 'row');
+  const again = el('button', 'btn primary', 'Try again'); again.onclick = () => startExam(x);
+  const home = el('button', 'btn', 'Done'); home.onclick = () => { study.view = 'home'; renderStudy(); };
+  row.append(el('span', 'grow'), home, again);
+  sh.append(row);
 }
 
 function parseCards(text) {
@@ -2807,6 +3258,10 @@ function setupPWA() {
 }
 
 /* ================= Boot ================= */
+async function purgeTrash() {
+  const old = notebooks.filter(n => n.trashed && Date.now() - n.trashed > 30 * 864e5);
+  for (const n of old) await deleteNotebook(n);
+}
 async function boot() {
   setupPWA();
   if (document.fonts && document.fonts.load) document.fonts.load('28px "Hand"').then(() => {
@@ -2816,6 +3271,7 @@ async function boot() {
   try { await DB.open(); }
   catch (e) { document.body.innerHTML = '<p style="padding:40px">The browser blocks saving. Try again outside Private Browsing.</p>'; return; }
   notebooks = await DB.all('notebooks');
+  await purgeTrash().catch(() => {});
   if (!notebooks.length) await createNotebook({ name: 'My first notebook', cover: '#2a5f8f', template: 'lined', paper: 'white' });
   renderLibrary();
   updateToolbar();
