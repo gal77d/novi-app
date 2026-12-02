@@ -1,5 +1,5 @@
 // Service worker: lets the notebook open even without internet.
-const CACHE = 'notebook-web-v3';
+const CACHE = 'notebook-web-v4';
 const FILES = ['./icon-180.png', './icon-512.png', './', './index.html', './lib/pdf.min.js', './lib/pdf.worker.min.js'];
 
 self.addEventListener('install', e => {

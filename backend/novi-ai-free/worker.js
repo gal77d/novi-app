@@ -4,7 +4,12 @@
 
 const ALLOWED_ORIGINS = ['https://gal77d.github.io'];
 const APP_HEADER = 'X-Novi-App';
-const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
+const MODELS = {
+scout: '@cf/meta/llama-4-scout-17b-16e-instruct',
+gemma: '@cf/google/gemma-3-12b-it',
+mistral: '@cf/mistralai/mistral-small-3.1-24b-instruct'
+};
+const DEFAULT_MODEL = 'scout';
 const MODEL_FALLBACK = '@cf/meta/llama-3.2-11b-vision-instruct';
 const MAX_PROMPT = 180000;
 const MAX_IMAGE = 1300000;
@@ -90,7 +95,8 @@ return image ? { role: 'user', content: [
 ] } : { role: 'user', content: prompt };
 }
 
-async function runOnce(env, { instructions, prompt, image, maxTokens, schema }) {
+async function runOnce(env, { instructions, prompt, image, maxTokens, schema, model }) {
+const MODEL = MODELS[model] || MODELS[DEFAULT_MODEL];
 const messages = [{ role: 'system', content: instructions }, userMessage(prompt, image)];
 const input = { messages, max_tokens: maxTokens };
 if (schema) {
@@ -129,11 +135,12 @@ instructions += '\n\nReply with ONLY one JSON value that matches this JSON Schem
 const prompt = body.prompt.trim();
 const image = typeof body.image === 'string' ? body.image : '';
 const maxTokens = Math.max(64, Math.min(4000, Number(body.max_tokens) || TOKENS[body.task] || 1500));
-const text = (await runOnce(env, { instructions, prompt, image, maxTokens, schema })).trim();
+const model = typeof body.model === 'string' ? body.model : '';
+const text = (await runOnce(env, { instructions, prompt, image, maxTokens, schema, model })).trim();
 if (!schema) return text;
 let parsed = parseJSON(text);
 if (parsed === null) {
-const again = await runOnce(env, { instructions, prompt: prompt + '\n\nIMPORTANT: answer with valid JSON only.', image, maxTokens, schema: null });
+const again = await runOnce(env, { instructions, prompt: prompt + '\n\nIMPORTANT: answer with valid JSON only.', image, maxTokens, schema: null, model });
 parsed = parseJSON(again);
 }
 if (parsed === null) throw Object.assign(new Error('The AI answer was not valid JSON. Try again.'), { status: 502 });
@@ -168,7 +175,8 @@ const audio = typeof body.audio === 'string' ? body.audio : '';
 const m = /^data:audio\/(wav|x-wav|mpeg|mp4|m4a);base64,([A-Za-z0-9+/=]+)$/.exec(audio);
 if (!m || audio.length > MAX_AUDIO) return reply(o, 400, { error: 'The audio part is missing or too large.' });
 try {
-const result = await env.AI.run(WHISPER, { audio: m[2] });
+const lang = typeof body.language === 'string' && /^[a-z]{2}$/.test(body.language) ? body.language : undefined;
+const result = await env.AI.run(WHISPER, lang ? { audio: m[2], language: lang } : { audio: m[2] });
 const text = String((result && result.text) || '').trim();
 return text ? reply(o, 200, { text }) : reply(o, 502, { error: 'No speech was recognized in this part.' });
 } catch (err) {
